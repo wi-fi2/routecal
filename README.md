@@ -159,27 +159,48 @@ flowchart LR
 
 Method details, including what was excluded and why: [docs/method.md](docs/method.md).
 
-## Quick start
+## Quick start (keyless, about a minute after the install)
+
+No dataset download, no torch, no API key. Everything below runs from files in the repo.
 
 ```bash
-pip install -e ".[research,dev]"      # Python 3.10+; core install is ".[embed]" for serving only
-routecal data                         # ~100 MB download, Parquet, study table, embeddings (cached)
-routecal eval                         # every experiment -> results/*.json, docs/results.md
-routecal train                        # artifacts/router.joblib (LightGBM + isotonic)
-routecal route "Which planet is the largest?\nA) Mars\nB) Jupiter\nAnswer:"
-routecal serve                        # POST /route {"prompt": "..."}; GET /health
-routecal drift new_prompts.parquet    # exit code 1 if any feature's PSI > 0.25
-```
-
-```bash
+pip install -e .                      # Python 3.10+; core dependencies only
+routecal eval --stage report          # rebuild docs/results.md from the committed results/*.json
+routecal train --study examples/synthetic_study.csv --structural-only --reference-frac 0.2 --out artifacts/demo.joblib
+routecal route --model artifacts/demo.joblib "Write a Python function that reverses a list."
+routecal drift examples/batch_like_training.csv --model artifacts/demo.joblib   # exit code 0: no alert
+routecal drift examples/batch_code.csv --model artifacts/demo.joblib            # exit code 1: drift
+routecal serve --model artifacts/demo.joblib  # then, from another shell:
 curl -s localhost:8000/route -H 'content-type: application/json' -d '{"prompt": "What is 17 * 23?"}'
 ```
 
-The Docker image serves a mounted artifact:
+**The demo model is a toy.** `examples/synthetic_study.csv` holds 2,000 made-up prompts (quiz,
+arithmetic, code, story, essay) whose "correct" labels and costs come from a hand-written rule in
+[`examples/make_synthetic.py`](examples/make_synthetic.py). No RouterBench rows are in the repo.
+The demo router learns that rule from the 20 structural features, so its decisions say nothing about
+real LLMs. It exists so `train`, `route`, `serve` and `drift` can be tried without the 31-minute
+embedding step. On the shared M1 the four commands after the install took 9 s, 21 s, 8 s and 13 s.
+
+The Docker image serves a mounted artifact (CI builds it, trains this demo artifact inside it,
+serves it and checks a `/route` response):
 
 ```bash
 docker build -t routecal .
-docker run -p 8000:8000 -v "$PWD/artifacts:/models:ro" routecal
+docker run -p 8000:8000 -v "$PWD/artifacts:/models:ro" -e ROUTECAL_MODEL=/models/demo.joblib routecal
+```
+
+## Research reproduction
+
+This is the full study: it downloads RouterBench, embeds every prompt and refits every model.
+
+```bash
+pip install -e ".[research,dev]"      # adds sentence-transformers (torch), xgboost, shap, matplotlib
+routecal data                         # download at the pinned commit, Parquet, study table, embeddings (cached)
+routecal eval                         # every experiment -> results/*.json, docs/results.md
+routecal train                        # artifacts/router.joblib (LightGBM + isotonic), the served model
+routecal route "Which planet is the largest?\nA) Mars\nB) Jupiter\nAnswer:"
+routecal serve                        # POST /route {"prompt": "..."}; GET /health
+routecal drift new_prompts.parquet    # exit code 1 if any feature's PSI > 0.25
 ```
 
 The first full `routecal eval` took 42 minutes on an Apple M1 with 16 GB, using at most four cores, while other
@@ -249,6 +270,8 @@ pytest -q && ruff check .
 The tests run without the dataset or torch. They cover leakage guards (a row never sees its own or
 a near-duplicate's label; rewriting test rows changes no training feature; the before-splitting bug
 does leak), fold isolation, calibration math, the policy (monotone in the threshold, Pareto front,
-the drop constraint), the artifact's schema check, drift, and the API.
+the drop constraint), the artifact's schema check, drift, and the API. They also run the keyless
+quick start end to end and check that `docs/results.md` is exactly what `routecal eval --stage report`
+builds from the committed `results/`.
 
 MIT licence.

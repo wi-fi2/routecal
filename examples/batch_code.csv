@@ -1,0 +1,1025 @@
+text
+"Write a Python function `solution` to merge two sorted lists. lantern timber signal beacon canvas marble hollow thunder cedar
+```python
+assert solution(59) == 80
+assert solution(72) == 98
+```"
+"Write a Python function `solution` to flatten a nested list. nectar yarn thunder umbrella valley meadow ember cedar
+```python
+assert solution(50) == 68
+assert solution(88) == 86
+```"
+"Write a Python function `solution` to flatten a nested list. summit timber crystal fabric garden quiver crystal summit
+```python
+assert solution(46) == 85
+assert solution(21) == 43
+```"
+"Write a Python function `solution` to check whether a number is prime. nectar oyster harbor falcon lantern zephyr harvest summit lantern oyster
+```python
+assert solution(38) == 68
+assert solution(96) == 77
+assert solution(58) == 10
+```"
+"Write a Python function `solution` to flatten a nested list. lantern willow beacon yarn beacon meadow window
+```python
+assert solution(5) == 56
+assert solution(87) == 61
+```"
+"Write a Python function `solution` to flatten a nested list. compass crystal engine thunder meadow signal lagoon
+```python
+assert solution(81) == 5
+assert solution(50) == 97
+```"
+"Write a Python function `solution` to merge two sorted lists. jungle marble yarn cedar yarn
+```python
+assert solution(46) == 95
+assert solution(28) == 5
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. signal quartz willow crystal delta prairie timber quiver mirror beacon delta oyster ember
+```python
+assert solution(94) == 8
+assert solution(10) == 25
+assert solution(6) == 61
+```"
+"Write a Python function `solution` to merge two sorted lists. quiver island ember marble tunnel engine lantern ember anchor prairie
+```python
+assert solution(50) == 10
+assert solution(57) == 0
+assert solution(2) == 89
+```"
+"Write a Python function `solution` to check whether a number is prime. jungle thunder timber kettle
+```python
+assert solution(62) == 37
+```"
+"Write a Python function `solution` to count the vowels in a string. river orbit harvest willow quiver island ledger summit cedar umbrella meadow
+```python
+assert solution(44) == 29
+assert solution(86) == 64
+assert solution(6) == 94
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. canvas kettle meadow meadow
+```python
+assert solution(95) == 26
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. lantern valley oyster island fabric
+```python
+assert solution(18) == 23
+assert solution(46) == 47
+```"
+"Write a Python function `solution` to count the vowels in a string. delta prairie zephyr saddle yarn quiver
+```python
+assert solution(15) == 54
+assert solution(42) == 28
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. meadow summit
+```python
+assert solution(97) == 61
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. harvest ribbon thunder jungle quiver compass crystal island canvas anchor harbor pocket
+```python
+assert solution(15) == 96
+assert solution(25) == 93
+assert solution(15) == 64
+```"
+"Write a Python function `solution` to count the vowels in a string. compass stone tunnel velvet engine nectar canvas quiver cedar compass summit ribbon river
+```python
+assert solution(61) == 36
+assert solution(43) == 64
+assert solution(44) == 21
+```"
+"Write a Python function `solution` to reverse a list. orbit compass orbit summit
+```python
+assert solution(66) == 70
+```"
+"Write a Python function `solution` to reverse a list. fabric delta umbrella saddle umbrella delta summit velvet hollow beacon
+```python
+assert solution(37) == 19
+assert solution(38) == 71
+assert solution(72) == 82
+```"
+"Write a Python function `solution` to check whether a number is prime. copper falcon tunnel engine nectar signal copper ember cedar ribbon velvet nectar
+```python
+assert solution(22) == 90
+assert solution(95) == 80
+assert solution(18) == 33
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. harbor prairie oyster orbit signal quiver beacon river island
+```python
+assert solution(10) == 38
+assert solution(86) == 39
+```"
+"Write a Python function `solution` to flatten a nested list. jungle saddle ember zephyr thunder quiver
+```python
+assert solution(44) == 71
+assert solution(27) == 55
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. marble meadow meadow prairie quiver yarn crystal
+```python
+assert solution(74) == 88
+assert solution(78) == 20
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. lantern beacon zephyr wagon fabric saddle timber engine delta umbrella
+```python
+assert solution(49) == 16
+assert solution(84) == 57
+assert solution(47) == 20
+```"
+"Write a Python function `solution` to count the vowels in a string. velvet garden mirror yarn stone tunnel signal valley hollow quartz timber willow tunnel garden glacier
+```python
+assert solution(98) == 28
+assert solution(55) == 16
+assert solution(19) == 54
+assert solution(5) == 55
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. stone yarn island ember cedar quiver ribbon anchor harvest harbor
+```python
+assert solution(82) == 64
+assert solution(36) == 96
+assert solution(25) == 57
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. engine harvest falcon oyster kettle zephyr compass
+```python
+assert solution(8) == 44
+assert solution(43) == 84
+```"
+"Write a Python function `solution` to reverse a list. compass ledger
+```python
+assert solution(36) == 65
+```"
+"Write a Python function `solution` to merge two sorted lists. willow quiver ember canvas velvet engine timber anchor fabric yarn
+```python
+assert solution(17) == 85
+assert solution(91) == 51
+assert solution(40) == 78
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. ember beacon pocket ledger falcon prairie
+```python
+assert solution(35) == 70
+assert solution(47) == 76
+```"
+"Write a Python function `solution` to merge two sorted lists. orbit prairie orbit
+```python
+assert solution(7) == 46
+```"
+"Write a Python function `solution` to merge two sorted lists. stone canvas crystal quartz falcon mirror ribbon
+```python
+assert solution(47) == 41
+assert solution(85) == 0
+```"
+"Write a Python function `solution` to flatten a nested list. prairie
+```python
+assert solution(79) == 13
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. river zephyr valley harvest harvest umbrella quiver engine willow ribbon
+```python
+assert solution(79) == 93
+assert solution(14) == 20
+assert solution(21) == 22
+```"
+"Write a Python function `solution` to reverse a list. ribbon jungle saddle ledger saddle valley timber
+```python
+assert solution(86) == 43
+assert solution(80) == 14
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. jungle window signal delta quartz lantern
+```python
+assert solution(13) == 90
+assert solution(55) == 88
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. lantern summit crystal
+```python
+assert solution(58) == 2
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. island stone wagon prairie thunder island summit tunnel
+```python
+assert solution(4) == 26
+assert solution(77) == 60
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. ledger delta valley falcon kettle willow saddle
+```python
+assert solution(81) == 97
+assert solution(55) == 63
+```"
+"Write a Python function `solution` to check whether a number is prime. kettle jungle compass island orbit harvest
+```python
+assert solution(78) == 88
+assert solution(14) == 53
+```"
+"Write a Python function `solution` to check whether a number is prime. orbit mirror glacier meadow beacon cedar quartz
+```python
+assert solution(9) == 92
+assert solution(22) == 8
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. ribbon
+```python
+assert solution(39) == 48
+```"
+"Write a Python function `solution` to flatten a nested list. harbor glacier window compass orbit prairie cedar copper zephyr meadow
+```python
+assert solution(97) == 43
+assert solution(20) == 64
+assert solution(25) == 3
+```"
+"Write a Python function `solution` to merge two sorted lists. crystal meadow quartz
+```python
+assert solution(61) == 50
+```"
+"Write a Python function `solution` to count the vowels in a string. hollow pocket ledger copper orbit engine oyster
+```python
+assert solution(2) == 31
+assert solution(81) == 15
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. saddle prairie wagon canvas compass island nectar fabric quartz window cedar canvas anchor compass meadow
+```python
+assert solution(96) == 16
+assert solution(14) == 19
+assert solution(66) == 63
+assert solution(75) == 38
+```"
+"Write a Python function `solution` to merge two sorted lists. river beacon summit compass compass falcon summit valley ledger anchor hollow
+```python
+assert solution(46) == 93
+assert solution(66) == 58
+assert solution(28) == 93
+```"
+"Write a Python function `solution` to merge two sorted lists. saddle copper
+```python
+assert solution(66) == 86
+```"
+"Write a Python function `solution` to reverse a list. wagon canvas hollow lagoon falcon engine kettle orbit
+```python
+assert solution(9) == 28
+assert solution(35) == 25
+```"
+"Write a Python function `solution` to flatten a nested list. river crystal pocket saddle tunnel glacier cedar garden delta willow zephyr ember velvet summit
+```python
+assert solution(79) == 71
+assert solution(30) == 62
+assert solution(44) == 14
+```"
+"Write a Python function `solution` to flatten a nested list. copper saddle valley ledger tunnel yarn
+```python
+assert solution(51) == 8
+assert solution(29) == 23
+```"
+"Write a Python function `solution` to count the vowels in a string. signal ember harbor tunnel marble
+```python
+assert solution(40) == 78
+assert solution(87) == 29
+```"
+"Write a Python function `solution` to flatten a nested list. stone island compass harbor canvas saddle marble
+```python
+assert solution(15) == 94
+assert solution(55) == 72
+```"
+"Write a Python function `solution` to count the vowels in a string. engine zephyr yarn window zephyr cedar
+```python
+assert solution(35) == 49
+assert solution(49) == 43
+```"
+"Write a Python function `solution` to check whether a number is prime. zephyr summit umbrella
+```python
+assert solution(47) == 61
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. harbor yarn willow
+```python
+assert solution(79) == 57
+```"
+"Write a Python function `solution` to reverse a list. ribbon
+```python
+assert solution(36) == 92
+```"
+"Write a Python function `solution` to reverse a list. thunder ribbon crystal marble meadow
+```python
+assert solution(24) == 8
+assert solution(38) == 40
+```"
+"Write a Python function `solution` to count the vowels in a string. cedar saddle quiver quiver
+```python
+assert solution(27) == 14
+```"
+"Write a Python function `solution` to count the vowels in a string. 
+```python
+assert solution(25) == 92
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. lantern compass ledger
+```python
+assert solution(59) == 34
+```"
+"Write a Python function `solution` to merge two sorted lists. yarn timber fabric hollow thunder timber marble quartz copper oyster cedar prairie orbit river marble
+```python
+assert solution(3) == 95
+assert solution(43) == 84
+assert solution(3) == 35
+assert solution(90) == 24
+```"
+"Write a Python function `solution` to count the vowels in a string. saddle anchor lagoon orbit cedar hollow
+```python
+assert solution(86) == 34
+assert solution(48) == 4
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. umbrella harbor velvet mirror timber timber
+```python
+assert solution(39) == 34
+assert solution(28) == 57
+```"
+"Write a Python function `solution` to count the vowels in a string. orbit ember signal
+```python
+assert solution(33) == 18
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. zephyr engine
+```python
+assert solution(76) == 16
+```"
+"Write a Python function `solution` to reverse a list. zephyr beacon ledger harbor
+```python
+assert solution(27) == 91
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. tunnel saddle velvet island saddle stone stone nectar valley yarn
+```python
+assert solution(49) == 76
+assert solution(70) == 36
+assert solution(10) == 82
+```"
+"Write a Python function `solution` to reverse a list. ledger falcon zephyr island lantern orbit lantern canvas beacon nectar island
+```python
+assert solution(7) == 51
+assert solution(37) == 92
+assert solution(86) == 18
+```"
+"Write a Python function `solution` to flatten a nested list. orbit yarn glacier yarn anchor engine glacier umbrella marble delta kettle tunnel falcon quartz meadow
+```python
+assert solution(26) == 30
+assert solution(28) == 72
+assert solution(43) == 11
+assert solution(48) == 64
+```"
+"Write a Python function `solution` to check whether a number is prime. summit timber harvest river glacier engine copper ember
+```python
+assert solution(49) == 22
+assert solution(37) == 11
+```"
+"Write a Python function `solution` to count the vowels in a string. lantern ribbon prairie willow lagoon mirror ember fabric saddle cedar
+```python
+assert solution(29) == 20
+assert solution(49) == 9
+assert solution(75) == 18
+```"
+"Write a Python function `solution` to merge two sorted lists. harvest copper pocket quartz zephyr ledger canvas beacon summit window timber thunder
+```python
+assert solution(41) == 94
+assert solution(93) == 39
+assert solution(70) == 0
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. garden falcon falcon meadow copper garden nectar oyster garden stone crystal
+```python
+assert solution(81) == 13
+assert solution(81) == 69
+assert solution(67) == 61
+```"
+"Write a Python function `solution` to count the vowels in a string. kettle
+```python
+assert solution(72) == 30
+```"
+"Write a Python function `solution` to merge two sorted lists. engine harbor
+```python
+assert solution(53) == 5
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. quartz cedar stone ember signal stone ledger lagoon ember oyster
+```python
+assert solution(23) == 85
+assert solution(40) == 17
+assert solution(12) == 25
+```"
+"Write a Python function `solution` to merge two sorted lists. jungle crystal river ribbon copper window
+```python
+assert solution(31) == 57
+assert solution(86) == 52
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. harbor jungle ember fabric fabric
+```python
+assert solution(66) == 27
+assert solution(20) == 61
+```"
+"Write a Python function `solution` to reverse a list. velvet glacier kettle island falcon tunnel crystal
+```python
+assert solution(53) == 10
+assert solution(95) == 21
+```"
+"Write a Python function `solution` to count the vowels in a string. willow oyster meadow lagoon
+```python
+assert solution(98) == 53
+```"
+"Write a Python function `solution` to flatten a nested list. window beacon summit orbit willow falcon
+```python
+assert solution(78) == 49
+assert solution(43) == 52
+```"
+"Write a Python function `solution` to reverse a list. delta delta fabric oyster meadow
+```python
+assert solution(24) == 94
+assert solution(56) == 95
+```"
+"Write a Python function `solution` to flatten a nested list. river river marble
+```python
+assert solution(72) == 82
+```"
+"Write a Python function `solution` to flatten a nested list. compass tunnel zephyr tunnel cedar summit tunnel stone ledger harvest
+```python
+assert solution(12) == 44
+assert solution(19) == 82
+assert solution(24) == 21
+```"
+"Write a Python function `solution` to check whether a number is prime. window delta summit beacon saddle fabric fabric compass stone prairie compass compass
+```python
+assert solution(51) == 98
+assert solution(94) == 23
+assert solution(89) == 91
+```"
+"Write a Python function `solution` to count the vowels in a string. orbit wagon timber thunder harbor quartz ribbon willow copper timber fabric
+```python
+assert solution(19) == 19
+assert solution(44) == 86
+assert solution(60) == 39
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. island marble canvas oyster oyster hollow ember ribbon
+```python
+assert solution(20) == 68
+assert solution(36) == 5
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. oyster umbrella canvas umbrella ember jungle orbit meadow wagon thunder summit kettle garden signal umbrella river
+```python
+assert solution(55) == 87
+assert solution(85) == 4
+assert solution(0) == 11
+assert solution(6) == 96
+```"
+"Write a Python function `solution` to flatten a nested list. glacier zephyr engine delta ember umbrella fabric orbit timber nectar summit meadow lantern canvas island stone
+```python
+assert solution(96) == 64
+assert solution(5) == 35
+assert solution(44) == 28
+assert solution(93) == 76
+```"
+"Write a Python function `solution` to reverse a list. fabric ledger canvas saddle copper tunnel thunder orbit lagoon
+```python
+assert solution(50) == 17
+assert solution(0) == 13
+```"
+"Write a Python function `solution` to check whether a number is prime. glacier crystal nectar wagon
+```python
+assert solution(76) == 76
+```"
+"Write a Python function `solution` to merge two sorted lists. jungle
+```python
+assert solution(11) == 30
+```"
+"Write a Python function `solution` to check whether a number is prime. ember marble harvest
+```python
+assert solution(81) == 75
+```"
+"Write a Python function `solution` to flatten a nested list. ledger nectar lagoon quartz lantern river glacier river copper window
+```python
+assert solution(60) == 29
+assert solution(97) == 43
+assert solution(5) == 76
+```"
+"Write a Python function `solution` to check whether a number is prime. prairie signal
+```python
+assert solution(63) == 43
+```"
+"Write a Python function `solution` to merge two sorted lists. velvet saddle oyster falcon fabric ribbon
+```python
+assert solution(24) == 37
+assert solution(2) == 8
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. meadow lantern summit willow
+```python
+assert solution(69) == 23
+```"
+"Write a Python function `solution` to reverse a list. ember
+```python
+assert solution(92) == 68
+```"
+"Write a Python function `solution` to check whether a number is prime. garden velvet kettle garden canvas summit ribbon anchor ledger beacon lagoon
+```python
+assert solution(16) == 60
+assert solution(13) == 14
+assert solution(42) == 22
+```"
+"Write a Python function `solution` to merge two sorted lists. island copper river anchor ember
+```python
+assert solution(20) == 35
+assert solution(66) == 57
+```"
+"Write a Python function `solution` to merge two sorted lists. engine nectar kettle
+```python
+assert solution(20) == 43
+```"
+"Write a Python function `solution` to flatten a nested list. stone signal harvest crystal valley
+```python
+assert solution(12) == 50
+assert solution(22) == 6
+```"
+"Write a Python function `solution` to merge two sorted lists. signal falcon ribbon garden
+```python
+assert solution(90) == 12
+```"
+"Write a Python function `solution` to flatten a nested list. harvest beacon engine quiver jungle jungle saddle summit
+```python
+assert solution(55) == 30
+assert solution(7) == 92
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. anchor nectar saddle jungle yarn fabric oyster summit compass crystal
+```python
+assert solution(34) == 26
+assert solution(56) == 13
+assert solution(42) == 83
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. hollow wagon delta harvest nectar willow anchor
+```python
+assert solution(61) == 73
+assert solution(19) == 31
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. quiver willow willow timber
+```python
+assert solution(6) == 60
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. copper copper saddle harvest prairie meadow harvest hollow meadow saddle umbrella quiver kettle lantern mirror velvet copper
+```python
+assert solution(57) == 17
+assert solution(35) == 1
+assert solution(80) == 71
+assert solution(96) == 66
+```"
+"Write a Python function `solution` to check whether a number is prime. umbrella saddle anchor marble copper nectar meadow jungle thunder zephyr copper island
+```python
+assert solution(23) == 29
+assert solution(17) == 97
+assert solution(39) == 24
+```"
+"Write a Python function `solution` to merge two sorted lists. delta ribbon harvest stone ribbon ledger
+```python
+assert solution(80) == 9
+assert solution(15) == 73
+```"
+"Write a Python function `solution` to count the vowels in a string. thunder quiver valley
+```python
+assert solution(94) == 45
+```"
+"Write a Python function `solution` to count the vowels in a string. pocket harvest engine delta orbit mirror valley quiver mirror
+```python
+assert solution(93) == 0
+assert solution(1) == 23
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. tunnel window timber hollow glacier hollow beacon zephyr marble kettle orbit stone
+```python
+assert solution(85) == 9
+assert solution(55) == 32
+assert solution(61) == 43
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. signal canvas compass quartz summit island saddle quartz lantern garden saddle engine copper glacier
+```python
+assert solution(22) == 67
+assert solution(67) == 87
+assert solution(29) == 87
+```"
+"Write a Python function `solution` to merge two sorted lists. summit quartz velvet willow anchor
+```python
+assert solution(79) == 3
+assert solution(91) == 63
+```"
+"Write a Python function `solution` to merge two sorted lists. copper delta hollow zephyr quartz engine window copper
+```python
+assert solution(51) == 18
+assert solution(95) == 96
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. timber mirror marble nectar anchor glacier saddle
+```python
+assert solution(56) == 52
+assert solution(55) == 67
+```"
+"Write a Python function `solution` to reverse a list. falcon harvest canvas island orbit delta
+```python
+assert solution(64) == 37
+assert solution(23) == 42
+```"
+"Write a Python function `solution` to flatten a nested list. garden signal beacon falcon mirror
+```python
+assert solution(5) == 39
+assert solution(25) == 86
+```"
+"Write a Python function `solution` to count the vowels in a string. anchor umbrella summit hollow thunder signal harvest lantern anchor
+```python
+assert solution(7) == 75
+assert solution(5) == 33
+```"
+"Write a Python function `solution` to reverse a list. glacier copper marble river glacier
+```python
+assert solution(11) == 98
+assert solution(46) == 76
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. meadow cedar summit willow mirror beacon delta beacon umbrella jungle quiver crystal canvas anchor prairie timber stone
+```python
+assert solution(38) == 26
+assert solution(22) == 73
+assert solution(79) == 66
+assert solution(6) == 15
+```"
+"Write a Python function `solution` to reverse a list. lagoon oyster ledger velvet tunnel copper compass nectar mirror wagon wagon ribbon saddle garden
+```python
+assert solution(53) == 49
+assert solution(18) == 72
+assert solution(32) == 42
+```"
+"Write a Python function `solution` to flatten a nested list. glacier river thunder harvest mirror fabric mirror zephyr fabric
+```python
+assert solution(21) == 24
+assert solution(56) == 76
+```"
+"Write a Python function `solution` to check whether a number is prime. jungle ember
+```python
+assert solution(78) == 74
+```"
+"Write a Python function `solution` to count the vowels in a string. mirror falcon
+```python
+assert solution(33) == 28
+```"
+"Write a Python function `solution` to flatten a nested list. harvest nectar kettle nectar lantern ledger
+```python
+assert solution(38) == 55
+assert solution(34) == 65
+```"
+"Write a Python function `solution` to count the vowels in a string. summit oyster
+```python
+assert solution(77) == 63
+```"
+"Write a Python function `solution` to flatten a nested list. marble anchor tunnel zephyr
+```python
+assert solution(34) == 37
+```"
+"Write a Python function `solution` to check whether a number is prime. ledger willow tunnel quartz valley compass marble
+```python
+assert solution(55) == 50
+assert solution(81) == 6
+```"
+"Write a Python function `solution` to check whether a number is prime. pocket nectar prairie canvas harvest jungle wagon copper lagoon meadow pocket
+```python
+assert solution(76) == 48
+assert solution(80) == 46
+assert solution(96) == 66
+```"
+"Write a Python function `solution` to merge two sorted lists. orbit willow summit beacon lagoon anchor lantern yarn
+```python
+assert solution(91) == 91
+assert solution(0) == 6
+```"
+"Write a Python function `solution` to check whether a number is prime. pocket summit timber oyster tunnel
+```python
+assert solution(57) == 12
+assert solution(94) == 44
+```"
+"Write a Python function `solution` to count the vowels in a string. ledger lantern oyster signal lantern tunnel glacier
+```python
+assert solution(92) == 29
+assert solution(23) == 25
+```"
+"Write a Python function `solution` to check whether a number is prime. lantern willow thunder
+```python
+assert solution(23) == 0
+```"
+"Write a Python function `solution` to count the vowels in a string. quiver engine oyster crystal stone timber saddle lagoon island wagon
+```python
+assert solution(16) == 41
+assert solution(92) == 75
+assert solution(60) == 67
+```"
+"Write a Python function `solution` to check whether a number is prime. valley garden
+```python
+assert solution(48) == 51
+```"
+"Write a Python function `solution` to reverse a list. willow falcon meadow jungle signal mirror valley river
+```python
+assert solution(92) == 0
+assert solution(96) == 18
+```"
+"Write a Python function `solution` to check whether a number is prime. kettle pocket window mirror stone window umbrella
+```python
+assert solution(96) == 16
+assert solution(79) == 33
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. pocket glacier saddle crystal umbrella hollow saddle crystal ledger nectar timber
+```python
+assert solution(65) == 51
+assert solution(41) == 18
+assert solution(48) == 45
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. crystal ribbon jungle quartz island quiver island beacon beacon falcon compass
+```python
+assert solution(46) == 48
+assert solution(68) == 80
+assert solution(13) == 76
+```"
+"Write a Python function `solution` to merge two sorted lists. cedar river
+```python
+assert solution(91) == 93
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. ember
+```python
+assert solution(96) == 4
+```"
+"Write a Python function `solution` to flatten a nested list. window meadow mirror harvest compass copper saddle prairie jungle anchor beacon window pocket kettle
+```python
+assert solution(89) == 69
+assert solution(86) == 3
+assert solution(55) == 21
+```"
+"Write a Python function `solution` to flatten a nested list. summit engine velvet lagoon quartz nectar mirror river
+```python
+assert solution(7) == 21
+assert solution(14) == 78
+```"
+"Write a Python function `solution` to reverse a list. zephyr tunnel anchor glacier
+```python
+assert solution(92) == 12
+```"
+"Write a Python function `solution` to merge two sorted lists. crystal fabric fabric island stone
+```python
+assert solution(72) == 89
+assert solution(92) == 3
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. tunnel kettle summit compass summit kettle quartz copper window signal
+```python
+assert solution(59) == 25
+assert solution(91) == 17
+assert solution(55) == 74
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. engine harvest ribbon prairie valley engine zephyr compass engine crystal delta saddle cedar copper saddle
+```python
+assert solution(79) == 6
+assert solution(31) == 2
+assert solution(45) == 54
+assert solution(3) == 14
+```"
+"Write a Python function `solution` to count the vowels in a string. prairie marble
+```python
+assert solution(57) == 57
+```"
+"Write a Python function `solution` to check whether a number is prime. jungle pocket canvas quiver
+```python
+assert solution(43) == 18
+```"
+"Write a Python function `solution` to count the vowels in a string. glacier cedar yarn pocket timber mirror umbrella
+```python
+assert solution(13) == 69
+assert solution(41) == 98
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. harvest ember nectar nectar ember thunder copper harbor ember ribbon
+```python
+assert solution(79) == 30
+assert solution(45) == 1
+assert solution(43) == 39
+```"
+"Write a Python function `solution` to flatten a nested list. meadow stone falcon anchor falcon tunnel garden thunder
+```python
+assert solution(62) == 80
+assert solution(47) == 37
+```"
+"Write a Python function `solution` to merge two sorted lists. crystal stone jungle ribbon compass
+```python
+assert solution(74) == 55
+assert solution(68) == 10
+```"
+"Write a Python function `solution` to reverse a list. harvest timber garden river summit falcon cedar island timber
+```python
+assert solution(71) == 56
+assert solution(12) == 95
+```"
+"Write a Python function `solution` to reverse a list. meadow oyster ledger tunnel prairie wagon harbor copper jungle nectar yarn prairie velvet yarn glacier
+```python
+assert solution(91) == 25
+assert solution(31) == 80
+assert solution(58) == 8
+assert solution(89) == 90
+```"
+"Write a Python function `solution` to flatten a nested list. ember harvest mirror harbor meadow lagoon ember ribbon kettle umbrella orbit stone orbit falcon ledger yarn
+```python
+assert solution(2) == 75
+assert solution(44) == 98
+assert solution(50) == 21
+assert solution(84) == 95
+```"
+"Write a Python function `solution` to count the vowels in a string. glacier falcon oyster crystal crystal island
+```python
+assert solution(28) == 29
+assert solution(93) == 68
+```"
+"Write a Python function `solution` to flatten a nested list. ribbon compass meadow quiver river harbor lantern stone garden
+```python
+assert solution(32) == 46
+assert solution(96) == 84
+```"
+"Write a Python function `solution` to check whether a number is prime. falcon oyster kettle river jungle compass yarn timber compass
+```python
+assert solution(95) == 38
+assert solution(88) == 63
+```"
+"Write a Python function `solution` to merge two sorted lists. wagon lagoon ember saddle cedar signal oyster window
+```python
+assert solution(15) == 78
+assert solution(64) == 2
+```"
+"Write a Python function `solution` to reverse a list. garden saddle nectar meadow signal umbrella cedar ribbon compass meadow willow
+```python
+assert solution(87) == 17
+assert solution(41) == 42
+assert solution(18) == 61
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. jungle hollow river mirror signal summit
+```python
+assert solution(62) == 52
+assert solution(44) == 24
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. ledger falcon beacon wagon zephyr wagon umbrella mirror lagoon mirror pocket copper
+```python
+assert solution(15) == 95
+assert solution(33) == 69
+assert solution(32) == 35
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. tunnel saddle hollow ribbon garden window beacon yarn nectar ember umbrella window
+```python
+assert solution(94) == 80
+assert solution(64) == 80
+assert solution(31) == 48
+```"
+"Write a Python function `solution` to merge two sorted lists. beacon beacon
+```python
+assert solution(20) == 61
+```"
+"Write a Python function `solution` to merge two sorted lists. engine delta velvet oyster signal compass jungle
+```python
+assert solution(12) == 88
+assert solution(15) == 63
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. pocket copper saddle harbor nectar delta mirror mirror oyster window
+```python
+assert solution(92) == 27
+assert solution(87) == 90
+assert solution(79) == 29
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. prairie zephyr lagoon harvest engine engine jungle falcon oyster yarn wagon lagoon saddle mirror river
+```python
+assert solution(70) == 37
+assert solution(43) == 76
+assert solution(67) == 9
+assert solution(76) == 71
+```"
+"Write a Python function `solution` to reverse a list. garden willow thunder window wagon ember valley beacon ribbon thunder quiver copper saddle quartz
+```python
+assert solution(85) == 37
+assert solution(46) == 33
+assert solution(28) == 19
+```"
+"Write a Python function `solution` to reverse a list. anchor anchor umbrella
+```python
+assert solution(38) == 88
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. velvet canvas crystal lagoon lagoon signal marble mirror summit cedar
+```python
+assert solution(35) == 88
+assert solution(77) == 9
+assert solution(16) == 74
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. island nectar thunder
+```python
+assert solution(94) == 95
+```"
+"Write a Python function `solution` to merge two sorted lists. hollow timber crystal jungle prairie window engine thunder umbrella falcon beacon velvet mirror window pocket
+```python
+assert solution(80) == 44
+assert solution(26) == 35
+assert solution(20) == 1
+assert solution(61) == 50
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. summit summit glacier island beacon
+```python
+assert solution(18) == 47
+assert solution(55) == 23
+```"
+"Write a Python function `solution` to count the vowels in a string. ember ribbon island ember fabric canvas orbit meadow pocket jungle umbrella zephyr stone cedar
+```python
+assert solution(64) == 84
+assert solution(69) == 74
+assert solution(77) == 31
+```"
+"Write a Python function `solution` to reverse a list. cedar garden stone timber delta lagoon ledger quartz ember
+```python
+assert solution(4) == 41
+assert solution(48) == 39
+```"
+"Write a Python function `solution` to count the vowels in a string. crystal river anchor thunder velvet lantern summit anchor
+```python
+assert solution(52) == 61
+assert solution(56) == 47
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. glacier orbit oyster garden ledger zephyr garden zephyr orbit
+```python
+assert solution(14) == 29
+assert solution(33) == 15
+```"
+"Write a Python function `solution` to count the vowels in a string. falcon lagoon compass delta window copper canvas
+```python
+assert solution(83) == 14
+assert solution(78) == 86
+```"
+"Write a Python function `solution` to check whether a number is prime. thunder beacon orbit zephyr garden cedar
+```python
+assert solution(66) == 51
+assert solution(52) == 62
+```"
+"Write a Python function `solution` to flatten a nested list. copper marble jungle hollow quiver ember timber lagoon
+```python
+assert solution(49) == 46
+assert solution(44) == 19
+```"
+"Write a Python function `solution` to check whether a number is prime. delta prairie fabric harvest compass nectar orbit tunnel velvet signal garden quartz signal orbit
+```python
+assert solution(47) == 5
+assert solution(20) == 9
+assert solution(51) == 40
+```"
+"Write a Python function `solution` to reverse a list. pocket harvest canvas
+```python
+assert solution(1) == 67
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. beacon wagon saddle engine prairie mirror pocket
+```python
+assert solution(54) == 61
+assert solution(75) == 97
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. lantern willow quartz jungle river stone
+```python
+assert solution(63) == 25
+assert solution(33) == 88
+```"
+"Write a Python function `solution` to flatten a nested list. lagoon kettle jungle meadow yarn lantern river river meadow zephyr orbit wagon
+```python
+assert solution(46) == 96
+assert solution(1) == 26
+assert solution(22) == 74
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. valley crystal lagoon ledger zephyr river engine
+```python
+assert solution(60) == 10
+assert solution(65) == 78
+```"
+"Write a Python function `solution` to reverse a list. falcon jungle prairie wagon cedar lantern ledger wagon jungle beacon river signal crystal meadow prairie quiver mirror
+```python
+assert solution(21) == 47
+assert solution(83) == 18
+assert solution(54) == 20
+assert solution(98) == 32
+```"
+"Write a Python function `solution` to reverse a list. lantern signal canvas ribbon cedar timber summit nectar kettle willow beacon
+```python
+assert solution(14) == 37
+assert solution(26) == 40
+assert solution(89) == 59
+```"
+"Write a Python function `solution` to return the n-th Fibonacci number. quartz river lantern timber
+```python
+assert solution(45) == 53
+```"
+"Write a Python function `solution` to merge two sorted lists. fabric
+```python
+assert solution(84) == 54
+```"
+"Write a Python function `solution` to check whether a number is prime. saddle stone yarn harvest tunnel harvest ledger jungle
+```python
+assert solution(93) == 54
+assert solution(34) == 55
+```"
+"Write a Python function `solution` to flatten a nested list. fabric jungle hollow anchor
+```python
+assert solution(50) == 93
+```"
+"Write a Python function `solution` to remove duplicates while keeping order. harbor fabric meadow delta signal quiver
+```python
+assert solution(90) == 72
+assert solution(31) == 15
+```"
+"Write a Python function `solution` to count the vowels in a string. mirror falcon yarn kettle river timber
+```python
+assert solution(61) == 40
+assert solution(49) == 47
+```"
+"Write a Python function `solution` to check whether a number is prime. pocket crystal anchor harbor wagon crystal falcon jungle prairie prairie
+```python
+assert solution(34) == 98
+assert solution(85) == 36
+assert solution(20) == 36
+```"
+"Write a Python function `solution` to check whether a number is prime. delta
+```python
+assert solution(71) == 96
+```"

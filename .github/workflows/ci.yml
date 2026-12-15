@@ -28,5 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t routecal:ci .
-      - name: smoke-test the image
-        run: docker run --rm routecal:ci python -c "import routecal.api, sentence_transformers, lightgbm; print('ok')"
+      - name: train a toy artifact inside the image (synthetic prompts, structural features, no torch)
+        run: |
+          mkdir -p models && chmod 777 models
+          docker run --rm -v "$PWD/examples:/examples:ro" -v "$PWD/models:/models" routecal:ci \
+            routecal train --study /examples/synthetic_study.csv --structural-only --reference-frac 0.2 --out /models/router.joblib
+      - name: serve the artifact and hit /route
+        run: |
+          docker run -d --name routecal -p 8000:8000 -v "$PWD/models:/models:ro" routecal:ci
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/route -H 'content-type: application/json' -d '{"prompt": "What is 17 * 23?"}' | tee route.json
+          python3 -c "import json; d = json.load(open('route.json')); assert d['tier'] in {'cheap', 'mid', 'frontier'}, d"
+      - name: container logs
+        if: always()
+        run: docker logs routecal || true

@@ -53,13 +53,36 @@ def cmd_eval(args) -> None:
     run(args.stage, args.data_dir, args.results)
 
 
+def _study_from(path: Path):
+    """A study table from a file: text, correct_{cheap,mid,frontier}, cost_{cheap,mid,frontier}, optional cluster."""
+    import pandas as pd
+
+    df = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
+    needed = {"text", *(f"{k}_{t}" for k in ("correct", "cost") for t in ("cheap", "mid", "frontier"))}
+    if missing := needed - set(df.columns):
+        raise SystemExit(f"{path}: missing columns {sorted(missing)}")
+    if "cluster" not in df:
+        df["cluster"] = range(len(df))
+    return df
+
+
 def cmd_train(args) -> None:
-    from .evaluate import load
     from .ops import save, train_router
 
-    study, emb = load(args.data_dir, embeddings=not args.no_embed)
-    fk = {"use_knn": False} if args.no_neighbours else None
-    router = train_router(study, emb, model_name=args.model, calibration=args.calibration, max_drop=args.max_drop, feature_kwargs=fk)
+    if args.study is not None:  # your own table (or the synthetic example): no embeddings, so no torch and no cache
+        study, emb = _study_from(args.study), None
+    else:
+        from .evaluate import load
+
+        study, emb = load(args.data_dir, embeddings=not (args.no_embed or args.structural_only))
+    fk = {}
+    if args.no_neighbours:
+        fk["use_knn"] = False
+    if args.structural_only:
+        fk.update(use_tfidf=False, use_embeddings=False, use_knn=False)
+        emb = None
+    router = train_router(study, emb, model_name=args.model, calibration=args.calibration, max_drop=args.max_drop,
+                          feature_kwargs=fk, reference_frac=args.reference_frac)
     save(router, args.out)
     print(json.dumps({"artifact": str(args.out), "version": router.version, "schema": router.schema, "threshold": router.threshold,
                       **router.notes}, indent=2))
@@ -114,6 +137,10 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--no-embed", action="store_true", help="structural + tf-idf features only; serves without torch")
     t.add_argument("--no-neighbours", action="store_true",
                    help="leave out the neighbour-difficulty feature (it hurt on held-out benchmarks; saves ~42 MB)")
+    t.add_argument("--structural-only", action="store_true", help="only the 20 structural features: no TF-IDF, no embeddings")
+    t.add_argument("--study", type=Path, help="train on this .csv/.parquet study table instead of data/study.parquet "
+                   "(no embeddings), e.g. examples/synthetic_study.csv")
+    t.add_argument("--reference-frac", type=float, default=0.05, help="share of clusters held out as the drift reference")
     t.add_argument("--out", type=Path, default=Path("artifacts/router.joblib"))
     t.set_defaults(fn=cmd_train)
 
