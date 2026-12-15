@@ -116,7 +116,8 @@ def build(results: Path) -> str:
     out += ["", f"Top single features, mid tier: {top}.",
             "", "![SHAP mid](shap_mid.png)", "",
             "## Drift check on the 20 structural features", "",
-            "PSI over reference deciles (alert > 0.25); 2,000-prompt samples (fewer when the benchmark is smaller).", "",
+            "PSI (alert > 0.25) over per-value bins for flags and small counts, reference deciles otherwise; "
+            "2,000-prompt samples (fewer when the benchmark is smaller).", "",
             "| Batch vs reference | Max PSI | Features alerting |", "|---|---:|---:|"]
     for name, v in drift.items():
         out.append(f"| {name} | {v['max_psi']:.3f} | {len(v['alerts'])} of 20 |")

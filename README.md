@@ -73,7 +73,7 @@ version of the bug, where only the training rows see their own label, made resul
 - **Features** (leave-one-benchmark-out, LightGBM): structural features alone save 5.8%, adding
   TF-IDF gives 8.7% and adding embeddings 13.0%. The out-of-fold neighbour feature then gives
   10.7%, so it did not help across benchmarks even though SHAP ranks it first in-distribution.
-- **Drift**: the PSI/KS check flags every benchmark against the others (max PSI 1.7 to 11.3, 8 to 14
+- **Drift**: the PSI/KS check flags every benchmark against the others (max PSI 4.3 to 18.2, 11 to 16
   of 20 features alerting) and nothing on a random split (max PSI 0.013). Each benchmark is a
   different distribution, which explains finding 1.
 
@@ -83,7 +83,7 @@ version of the bug, where only the training rows see their own label, made resul
 (1,432 prompts) is held out as the drift reference. The threshold chosen on inner folds is 0.845
 ([results/served_model.json](results/served_model.json)). Through `routecal drift`, a random batch of
 1,000 study prompts raised no alert (max PSI 0.03, exit code 0), while the 427 MBPP prompts raised
-13 (max PSI 11.3, exit code 1; [results/](results)). On the shared M1, the first `/route` call took
+15 (max PSI 12.2, exit code 1; [results/](results)). On the shared M1, the first `/route` call took
 19 s because it starts the embedding worker and loads bge-small, and later calls took about 0.2 s.
 
 ## How it works

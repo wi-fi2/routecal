@@ -152,7 +152,13 @@ faithful port was not cheap.
 
 `routecal drift batch.parquet` computes the 20 structural features and the router's two
 probabilities for a batch of prompts and compares each to the reference stored in the artifact:
-population stability index over the reference's deciles (alert above 0.25) and a two-sample KS test.
+population stability index (alert above 0.25) and a two-sample KS test. For PSI, a whole-number column
+with at most 10 distinct reference values (a flag or small count) gets one bin per value plus an
+"other" bin; any other column is cut at the reference's deciles into right-closed bins, so a point
+mass such as "no non-ASCII characters" keeps its own bin. (An earlier version used plain decile bins.
+On a flag whose minority share is under 10%, every decile edge but the first is the same value, so all
+rows fell into one bin and PSI was 0: `has_answer_cue` on the MBPP batch had KS 0.942 and PSI 0.0.
+The regression test reverses such a flag.)
 The reference is 5% of near-duplicate clusters held out from training, scored by the served model
 itself; out-of-fold predictions are not used because the final model, fit on more rows, is more
 confident than the fold models and would look like drift on data from the training distribution.

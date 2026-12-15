@@ -144,19 +144,35 @@ def load(path: Path) -> Router:
 
 
 def psi(reference: np.ndarray, batch: np.ndarray, bins: int = 10) -> float:
-    """Population stability index over the reference's quantile bins (ties merged)."""
+    """Population stability index of `batch` against `reference`.
+
+    A column of whole numbers with at most `bins` distinct reference values (a flag, a small count, a
+    constant) gets one bin per reference value plus an "other" bin for values the reference never
+    took. Any other column is
+    cut at the reference's deciles into right-closed bins, so a value that holds many reference rows
+    (a mostly-zero share, say) keeps a bin of its own instead of merging with its neighbours. Quantile
+    edges alone collapse on such columns: a 90/10 flag ends up in one bin and its PSI is 0 whatever
+    the batch looks like. (Calibrated probabilities are not treated as levels even when the
+    reference holds few: isotonic regression interpolates between its steps on new data.)
+    """
     reference, batch = np.asarray(reference, float), np.asarray(batch, float)
-    edges = np.unique(np.quantile(reference, np.linspace(0, 1, bins + 1)))
-    if len(edges) < 2:  # a constant reference column: did the batch move off the constant?
-        same = np.mean(batch == reference[0]) if len(batch) else 1.0
-        ref_frac, new_frac = np.array([1.0, 0.0]), np.array([same, 1 - same])
+    levels = np.unique(reference)
+    if len(levels) <= bins and np.all(levels == np.round(levels)):
+        ref_frac, new_frac = _level_shares(reference, levels), _level_shares(batch, levels)
     else:
-        inner = edges[1:-1]
-        ref_frac = np.bincount(np.searchsorted(inner, reference, side="right"), minlength=len(edges) - 1) / len(reference)
-        new_frac = np.bincount(np.searchsorted(inner, batch, side="right"), minlength=len(edges) - 1) / len(batch)
+        cuts = np.unique(np.quantile(reference, np.linspace(0, 1, bins + 1)))[:-1]
+        ref_frac = np.bincount(np.searchsorted(cuts, reference, side="left"), minlength=len(cuts) + 1) / len(reference)
+        new_frac = np.bincount(np.searchsorted(cuts, batch, side="left"), minlength=len(cuts) + 1) / max(len(batch), 1)
     eps = 1e-4
     ref_frac, new_frac = np.clip(ref_frac, eps, None), np.clip(new_frac, eps, None)
     return float(np.sum((new_frac - ref_frac) * np.log(new_frac / ref_frac)))
+
+
+def _level_shares(x: np.ndarray, levels: np.ndarray) -> np.ndarray:
+    """Share of x equal to each level, then the share equal to none of them."""
+    idx = np.clip(np.searchsorted(levels, x), 0, len(levels) - 1)
+    which = np.where(levels[idx] == x, idx, len(levels))
+    return np.bincount(which, minlength=len(levels) + 1) / max(len(x), 1)
 
 
 def drift_report(reference: pd.DataFrame, batch: pd.DataFrame, columns: list[str] | None = None) -> dict:

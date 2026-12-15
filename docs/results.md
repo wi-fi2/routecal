@@ -127,14 +127,14 @@ Top single features, mid tier: `knn_rate_1` 0.401, `emb_pca_4` 0.081, `knn_rate_
 
 ## Drift check on the 20 structural features
 
-PSI over reference deciles (alert > 0.25); 2,000-prompt samples (fewer when the benchmark is smaller).
+PSI (alert > 0.25) over per-value bins for flags and small counts, reference deciles otherwise; 2,000-prompt samples (fewer when the benchmark is smaller).
 
 | Batch vs reference | Max PSI | Features alerting |
 |---|---:|---:|
 | control: random 20% vs rest | 0.013 | 0 of 20 |
-| arc-challenge vs other benchmarks | 4.067 | 10 of 20 |
-| hellaswag vs other benchmarks | 10.160 | 12 of 20 |
-| mbpp vs other benchmarks | 10.385 | 12 of 20 |
-| mmlu vs other benchmarks | 1.725 | 8 of 20 |
-| openai-evals vs other benchmarks | 11.159 | 13 of 20 |
-| winogrande vs other benchmarks | 11.258 | 14 of 20 |
+| arc-challenge vs other benchmarks | 4.282 | 12 of 20 |
+| hellaswag vs other benchmarks | 8.711 | 13 of 20 |
+| mbpp vs other benchmarks | 15.960 | 14 of 20 |
+| mmlu vs other benchmarks | 17.702 | 11 of 20 |
+| openai-evals vs other benchmarks | 13.078 | 16 of 20 |
+| winogrande vs other benchmarks | 18.184 | 16 of 20 |

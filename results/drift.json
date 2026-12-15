@@ -3,7 +3,7 @@
     "n_reference": 2000,
     "n_batch": 2000,
     "alerts": [],
-    "max_psi": 0.013215644315697413
+    "max_psi": 0.0133846695188441
   },
   "arc-challenge vs other benchmarks": {
     "n_reference": 2000,
@@ -16,11 +16,13 @@
       "n_questions",
       "n_choices",
       "wh_words",
+      "has_answer_cue",
+      "digit_frac",
       "punct_frac",
       "type_token_ratio",
       "n_numbers"
     ],
-    "max_psi": 4.067458676576516
+    "max_psi": 4.282024447244341
   },
   "hellaswag vs other benchmarks": {
     "n_reference": 2000,
@@ -30,80 +32,89 @@
       "upper_frac",
       "log_words",
       "log_chars",
-      "type_token_ratio",
       "n_questions",
+      "type_token_ratio",
       "n_choices",
       "punct_frac",
       "mean_word_len",
       "char_entropy",
+      "has_answer_cue",
       "digit_frac",
       "wh_words"
     ],
-    "max_psi": 10.160243555284797
+    "max_psi": 8.710944857922335
   },
   "mbpp vs other benchmarks": {
     "n_reference": 2000,
     "n_batch": 427,
     "alerts": [
-      "n_choices",
       "n_lines",
+      "has_answer_cue",
+      "n_choices",
+      "char_entropy",
       "log_chars",
       "log_words",
-      "char_entropy",
+      "punct_frac",
       "type_token_ratio",
       "upper_frac",
-      "punct_frac",
       "n_questions",
       "wh_words",
+      "digit_frac",
       "n_numbers",
-      "digit_frac"
+      "non_ascii_frac"
     ],
-    "max_psi": 10.385380179064327
+    "max_psi": 15.960251652871303
   },
   "mmlu vs other benchmarks": {
     "n_reference": 2000,
     "n_batch": 2000,
     "alerts": [
+      "n_lines",
       "log_words",
       "log_chars",
+      "n_choices",
       "upper_frac",
       "n_questions",
       "type_token_ratio",
+      "has_answer_cue",
       "char_entropy",
       "mean_word_len",
       "punct_frac"
     ],
-    "max_psi": 1.7253154247595095
+    "max_psi": 17.70228783021907
   },
   "openai-evals vs other benchmarks": {
     "n_reference": 2000,
     "n_batch": 1339,
     "alerts": [
+      "has_answer_cue",
       "n_choices",
       "n_lines",
-      "mean_word_len",
       "upper_frac",
+      "mean_word_len",
+      "log_words",
       "cjk_frac",
       "char_entropy",
-      "log_words",
       "log_chars",
       "punct_frac",
       "type_token_ratio",
       "n_questions",
+      "non_ascii_frac",
       "digit_frac",
-      "n_numbers"
+      "n_numbers",
+      "wh_words"
     ],
-    "max_psi": 11.158651398532696
+    "max_psi": 13.077759647748852
   },
   "winogrande vs other benchmarks": {
     "n_reference": 2000,
     "n_batch": 1267,
     "alerts": [
       "n_choices",
-      "n_lines",
       "log_chars",
       "log_words",
       "type_token_ratio",
+      "n_lines",
       "upper_frac",
       "punct_frac",
       "wh_words",
@@ -111,9 +122,11 @@
       "n_numbers",
       "digit_frac",
       "math_markers",
+      "non_ascii_frac",
       "mean_word_len",
+      "has_answer_cue",
       "char_entropy"
     ],
-    "max_psi": 11.257599653855651
+    "max_psi": 18.183755613147948
   }
 }
