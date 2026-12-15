@@ -77,6 +77,15 @@ version of the bug, where only the training rows see their own label, made resul
   of 20 features alerting) and nothing on a random split (max PSI 0.013). Each benchmark is a
   different distribution, which explains finding 1.
 
+### The served model
+
+`routecal train` fits LightGBM + isotonic on 27,155 prompts. A random 5% of near-duplicate clusters
+(1,432 prompts) is held out as the drift reference. The threshold chosen on inner folds is 0.845
+([results/served_model.json](results/served_model.json)). Through `routecal drift`, a random batch of
+1,000 study prompts raised no alert (max PSI 0.03, exit code 0), while the 427 MBPP prompts raised
+13 (max PSI 11.3, exit code 1; [results/](results)). On the shared M1, the first `/route` call took
+19 s because it starts the embedding worker and loads bge-small, and later calls took about 0.2 s.
+
 ## How it works
 
 ```mermaid
@@ -96,7 +105,7 @@ flowchart LR
 | Module | What it does |
 |---|---|
 | [`data`](src/routecal/data.py) | download at a pinned revision, checksum, allow-listed unpickle, Parquet, DuckDB long table, tier rule, near-duplicate clusters |
-| [`features`](src/routecal/features.py) | `ColumnTransformer` (structural, TF-IDF -> SVD, embeddings -> PCA) + out-of-fold neighbour difficulty |
+| [`features`](src/routecal/features.py), [`embedder`](src/routecal/embedder.py) | `ColumnTransformer` (structural, TF-IDF -> SVD, embeddings -> PCA) + out-of-fold neighbour difficulty; bge-small in a worker process |
 | [`models`](src/routecal/models.py) | classifier factory and tuning grids |
 | [`calibrate`](src/routecal/calibrate.py) | Platt, isotonic, ECE, Brier |
 | [`validate`](src/routecal/validate.py) | random / grouped / LOBO splits, nested CV |
@@ -158,6 +167,10 @@ heavy jobs shared the machine. Embedding the prompts took another 31 minutes.
   selection bias.
 - **Prompts are cut to 256 tokens for the embeddings.** Long MMLU law questions lose their ends.
 - **The Docker image was not built locally**, since this machine has no Docker. CI builds it.
+- **The artifact is 58 MB**, mostly the training embeddings the neighbour feature searches.
+- **The embedder runs in a separate process.** On macOS, torch in the same process as LightGBM
+  hangs or crashes on OpenMP initialisation whatever the import order, so `embedder.py` runs in a
+  spawned worker (tested: the router process never imports torch).
 - RouteLLM's matrix-factorisation router was not reproduced. It is trained on pairwise preferences,
   not per-response correctness, and a faithful port was not cheap.
 

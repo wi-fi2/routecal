@@ -1,0 +1,23 @@
+{
+  "artifact": "artifacts/router.joblib",
+  "version": "0.1.0",
+  "schema": "a05cdd0ce4a3b027",
+  "threshold": 0.8451749734888653,
+  "params": [
+    {
+      "learning_rate": 0.1,
+      "num_leaves": 15,
+      "n_estimators": 200,
+      "min_child_samples": 100
+    },
+    {
+      "learning_rate": 0.1,
+      "num_leaves": 15,
+      "n_estimators": 200,
+      "min_child_samples": 100
+    }
+  ],
+  "max_drop": 0.01,
+  "n_train": 27155,
+  "n_reference": 1432
+}
