@@ -1,0 +1,149 @@
+{
+  "source": {
+    "repo": "withmartian/routerbench",
+    "revision": "784021482c3f320c6619ed4b3bb3b41a21424fcb",
+    "file": "routerbench_0shot.pkl",
+    "sha256": "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d",
+    "prompts": 36497,
+    "models": 11
+  },
+  "excluded": {
+    "prompts": 7910,
+    "by_eval": [
+      {
+        "eval": "chinese_idioms",
+        "benchmark": "openai-evals",
+        "prompts": 15,
+        "distinct_scores": [
+          0.0,
+          0.25,
+          0.75,
+          1.0
+        ],
+        "reason": "graded scores"
+      },
+      {
+        "eval": "consensus_summary",
+        "benchmark": "openai-evals",
+        "prompts": 362,
+        "distinct_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "reason": "graded scores"
+      },
+      {
+        "eval": "grade-school-math",
+        "benchmark": "grade-school-math",
+        "prompts": 7450,
+        "distinct_scores": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "reason": "graded: scores in steps of 0.25; gpt-4 scores 0.5 on a response that states the right answer"
+      },
+      {
+        "eval": "mtbench",
+        "benchmark": "mtbench",
+        "prompts": 41,
+        "distinct_scores": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "reason": "judge scores between 0 and 1"
+      },
+      {
+        "eval": "mtbench-math",
+        "benchmark": "mtbench",
+        "prompts": 20,
+        "distinct_scores": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "reason": "judge scores between 0 and 1"
+      },
+      {
+        "eval": "mtbench-reference",
+        "benchmark": "mtbench",
+        "prompts": 19,
+        "distinct_scores": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "reason": "judge scores between 0 and 1"
+      },
+      {
+        "eval": "test-match",
+        "benchmark": "openai-evals",
+        "prompts": 3,
+        "distinct_scores": [
+          0.0,
+          1.0
+        ],
+        "reason": "a harness self-test"
+      }
+    ]
+  },
+  "study": {
+    "prompts": 28587,
+    "by_benchmark": {
+      "mmlu": 14042,
+      "hellaswag": 10042,
+      "arc-challenge": 1470,
+      "openai-evals": 1339,
+      "winogrande": 1267,
+      "mbpp": 427
+    }
+  },
+  "near_duplicates": {
+    "clusters_with_more_than_one_prompt": 517,
+    "prompts_in_them": 1220,
+    "largest_cluster": 24,
+    "clusters_spanning_two_benchmarks": 0
+  },
+  "redistributed": "no RouterBench rows; only aggregate results and model-level summaries (results/models.csv)",
+  "served_artifact": {
+    "path": "artifacts/router.joblib",
+    "bytes": 57968538,
+    "sha256": "2a3f09b571f788e987e6aed9da3a6dd213ab2e0ae8959a2f64b7a2cf8caf7f91"
+  },
+  "durations": {
+    "embedding_seconds (data/embed.log)": 1861.7973430156708,
+    "first_full_eval_seconds (data/eval.log)": 2504.0,
+    "leakage_rerun_seconds (data/eval_leakage.log)": 1608.0
+  },
+  "machine_this_manifest_was_written_on": {
+    "cpu": "Apple M1",
+    "memory_bytes": 17179869184,
+    "os": "macOS-27.2.1-arm64-arm-64bit"
+  }
+}

@@ -6,7 +6,9 @@ Gradient-boosted classifiers predict whether a cheap model (WizardLM-13B) or a m
 (Yi-34B) will answer a prompt correctly. The router sends each prompt to the cheapest model whose
 calibrated probability of success clears a threshold, and to gpt-4 otherwise. The data is
 [RouterBench](https://huggingface.co/datasets/withmartian/routerbench): 36,497 prompts, each already
-answered by 11 LLMs with correctness and cost recorded, so the whole study makes zero LLM calls.
+answered by 11 LLMs with correctness and cost recorded, so the whole study makes zero LLM calls. No
+RouterBench rows are redistributed here (its card declares no licence); see
+[provenance](results/manifest.json).
 
 The project is mostly about measuring this honestly: leakage-safe features, grouped and
 leave-one-benchmark-out validation, out-of-fold calibration, bootstrap intervals, and a leakage
@@ -125,9 +127,10 @@ version of the bug, where only the training rows see their own label, made resul
 The served model keeps the neighbour feature, although the ablation above says it hurt on held-out
 benchmarks: the headline numbers were measured with it, and the deployable-threshold result without
 it was never measured, so swapping it out would serve a configuration nobody evaluated. It costs
-size: its stored training embeddings and labels pickle to about 42 MB of the artifact's 58 MB. `routecal
-train --no-neighbours` builds the router without it. On the shared M1, the first `/route` call took
-19 s because it starts the embedding worker and loads bge-small, and later calls took about 0.2 s.
+size: its stored training embeddings and labels pickle to about 42 MB of the artifact's 57,968,538
+bytes ([results/manifest.json](results/manifest.json)). `routecal train --no-neighbours` builds the
+router without it. The first `/route` call starts the embedding worker and loads bge-small, so it is
+much slower than the calls after it (latency was not measured for this README).
 
 ## How it works
 
@@ -203,8 +206,15 @@ routecal serve                        # POST /route {"prompt": "..."}; GET /heal
 routecal drift new_prompts.parquet    # exit code 1 if any feature's PSI > 0.25
 ```
 
-The first full `routecal eval` took 42 minutes on an Apple M1 with 16 GB, using at most four cores, while other
-heavy jobs shared the machine. Embedding the prompts took another 31 minutes.
+The first full `routecal eval` took 2,504 s (41.7 minutes) on an Apple M1 with 16 GB, using at most
+four cores, while other heavy jobs shared the machine; the leakage stage was later re-run on its own
+(1,608 s). Embedding the prompts took 1,862 s (31.0 minutes). These come from the run logs and are
+recorded with the source counts, exclusions and artifact checksum in
+[results/manifest.json](results/manifest.json) (`routecal eval --stage manifest`).
+
+**Data licence.** RouterBench's Hugging Face card declares no licence (checked 2026-12-16). This repo
+redistributes none of its rows: `routecal data` downloads them from the official repo, and only
+aggregate results and per-model summaries are committed.
 
 ## Limits
 
@@ -214,7 +224,7 @@ heavy jobs shared the machine. Embedding the prompts took another 31 minutes.
   response, so it includes output length the router cannot see.
 - **A fifth of RouterBench is out.** GSM8K, MT-Bench and two other evals have graded scores (gpt-4
   scores 0.5 on a correct GSM8K answer), so they are not correctness labels: 7,910 of 36,497
-  prompts. Math word problems are therefore missing from the study set.
+  prompts ([per eval](results/manifest.json)). Math word problems are therefore missing from the study set.
 - **Six benchmarks are six data points for shift.** The leave-one-benchmark-out result is pooled
   over six very different held-out sets, and it is dominated by MMLU (14,042) and HellaSwag
   (10,042). Per-benchmark results vary widely ([table](docs/results.md#per-held-out-benchmark-lightgbm--isotonic)).
@@ -241,8 +251,8 @@ heavy jobs shared the machine. Embedding the prompts took another 31 minutes.
   Platt as the best of 12 on the best-threshold column, carry that selection bias.
 - **Prompts are cut to 256 tokens for the embeddings.** Long MMLU law questions lose their ends.
 - **The Docker image was not built locally**, since this machine has no Docker. CI builds it.
-- **The artifact is 58 MB**, about 42 MB of it the training embeddings and labels the neighbour
-  feature searches (see [the served model](#the-served-model)).
+- **The artifact is 58 MB** (57,968,538 bytes), about 42 MB of it the training embeddings and
+  labels the neighbour feature searches (see [the served model](#the-served-model)).
 - **The embedder runs in a separate process.** On macOS, torch in the same process as LightGBM
   hangs or crashes on OpenMP initialisation whatever the import order, so `embedder.py` runs in a
   spawned worker (tested: the router process never imports torch).

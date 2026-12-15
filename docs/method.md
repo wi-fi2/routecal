@@ -1,6 +1,9 @@
 # Method
 
 Everything here is reproduced by `routecal data && routecal eval`. Numbers are in [results.md](results.md).
+Source counts, exclusions per eval (with the distinct score values that make them graded),
+near-duplicate counts, the served artifact's checksum and run durations are in
+[`results/manifest.json`](../results/manifest.json).
 
 ## Data
 
@@ -18,6 +21,9 @@ listing the file's pickle opcodes before ever loading it). pyarrow internals are
 pickle with Arrow-backed columns is refused. It is re-saved as Parquet straight away; nothing
 downstream reads the pickle. A long table (prompt x model: score, cost) is built from the Parquet
 file in DuckDB.
+
+**Licence and scope.** The dataset card declares no licence (checked 2026-12-16), so the repo
+redistributes no RouterBench rows: only aggregate results and per-model accuracy/cost summaries.
 
 **Which prompts.** The study set keeps only evals whose scores are correct/incorrect (0 or 1).
 Excluded, with the reason:
@@ -93,8 +99,8 @@ These sit in a scikit-learn `ColumnTransformer` (structural passthrough, TF-IDF 
 Logistic regression (standardised features), scikit-learn `HistGradientBoostingClassifier`,
 LightGBM and XGBoost. Hyperparameters come from a small grid (`models.GRIDS`) searched by
 out-of-fold log loss in the inner folds: two entries for logistic regression and LightGBM, one each
-for HistGradientBoosting and XGBoost (so for those two the search is a no-op). The grids are small because the machine the experiments ran
-on was shared with other heavy jobs (load average 20-35 on 8 cores during the runs); this is a limit
+for HistGradientBoosting and XGBoost (so for those two the search is a no-op). The grids are
+small because the machine the experiments ran on was shared with other heavy jobs; this is a limit
 of the study, not a choice made from results.
 
 ## Validation

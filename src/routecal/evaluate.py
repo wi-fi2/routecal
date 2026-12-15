@@ -267,6 +267,79 @@ def stage_ablation(study, emb, out: Path, log=print) -> dict:
     return report
 
 
+EXCLUSION_REASONS = {
+    "grade-school-math": "graded: scores in steps of 0.25; gpt-4 scores 0.5 on a response that states the right answer",
+    "mtbench": "judge scores between 0 and 1",
+    "mtbench-math": "judge scores between 0 and 1",
+    "mtbench-reference": "judge scores between 0 and 1",
+    "consensus_summary": "graded scores",
+    "chinese_idioms": "graded scores",
+    "test-match": "a harness self-test",
+}
+
+
+def _seconds_from_log(path: Path, pattern: str) -> float | None:
+    import re
+
+    if not path.exists():
+        return None
+    found = re.findall(pattern, path.read_text())
+    return float(found[-1]) if found else None
+
+
+def stage_manifest(data_dir: Path, out: Path, artifact: Path = Path("artifacts/router.joblib")) -> dict:
+    """results/manifest.json: where the study set came from, what was left out and why, and run facts.
+
+    Counts are recomputed from the local Parquet files; durations are read from the logs the runs were
+    piped into (data/*.log), when they exist."""
+    import hashlib
+    import platform
+    import subprocess
+
+    from . import data
+
+    wide = pd.read_parquet(data_dir / "routerbench_0shot.parquet", columns=["eval_name"])
+    wide["benchmark"] = wide.eval_name.map(data.benchmark_of)
+    long = pd.read_parquet(data_dir / "routerbench_long.parquet", columns=["eval_name", "score"])
+    study = pd.read_parquet(data_dir / "study.parquet", columns=["benchmark", "cluster"])
+    excluded_evals = sorted(data.GRADED_EVALS | data.DROPPED_EVALS)
+    excluded = []
+    for e in excluded_evals:
+        rows = wide[wide.eval_name == e]
+        scores = sorted(float(v) for v in long[long.eval_name == e].score.dropna().unique())
+        excluded.append({"eval": e, "benchmark": rows.benchmark.iloc[0], "prompts": int(len(rows)), "distinct_scores": scores,
+                         "reason": EXCLUSION_REASONS[e]})
+    sizes = study.cluster.value_counts()
+    multi = sizes[sizes > 1]
+    man = {
+        "source": {"repo": data.REPO, "revision": data.REVISION, "file": data.FILENAME, "sha256": data.SHA256,
+                   "prompts": int(len(wide)), "models": len(data.MODELS)},
+        "excluded": {"prompts": int(sum(x["prompts"] for x in excluded)), "by_eval": excluded},
+        "study": {"prompts": int(len(study)), "by_benchmark": {k: int(v) for k, v in study.benchmark.value_counts().items()}},
+        "near_duplicates": {"clusters_with_more_than_one_prompt": int(len(multi)), "prompts_in_them": int(multi.sum()),
+                            "largest_cluster": int(multi.max()) if len(multi) else 0,
+                            "clusters_spanning_two_benchmarks": int((study.groupby("cluster").benchmark.nunique() > 1).sum())},
+        "redistributed": "no RouterBench rows; only aggregate results and model-level summaries (results/models.csv)",
+    }
+    if artifact.exists():
+        man["served_artifact"] = {"path": str(artifact), "bytes": artifact.stat().st_size,
+                                  "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest()}
+    durations = {
+        "embedding_seconds (data/embed.log)": _seconds_from_log(data_dir / "embed.log", r"\)\s+([0-9.]+)\s*$"),
+        "first_full_eval_seconds (data/eval.log)": _seconds_from_log(data_dir / "eval.log", r"done in (\d+)s"),
+        "leakage_rerun_seconds (data/eval_leakage.log)": _seconds_from_log(data_dir / "eval_leakage.log", r"done in (\d+)s"),
+    }
+    man["durations"] = {k: v for k, v in durations.items() if v is not None}
+    try:
+        mem = int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, check=True).stdout)
+        cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        mem, cpu = None, platform.processor()
+    man["machine_this_manifest_was_written_on"] = {"cpu": cpu, "memory_bytes": mem, "os": platform.platform()}
+    write_json(out / "manifest.json", man)
+    return man
+
+
 def plot_frontier(out: Path, prefix: str = "lobo") -> Path:
     """Cost-quality curves from results/<prefix>_curves.csv and the single-tier points."""
     import matplotlib
@@ -303,10 +376,10 @@ def plot_frontier(out: Path, prefix: str = "lobo") -> Path:
 
 def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True)) -> None:
     t0 = time.time()
-    everything = ["lobo", "headline", "leakage", "ablation", "grouped", "explain", "drift", "plot", "report"]
+    everything = ["lobo", "headline", "leakage", "ablation", "grouped", "explain", "drift", "manifest", "plot", "report"]
     stages = everything if stage == "all" else [stage]
-    needs_emb = bool(set(stages) - {"plot", "report", "headline"})
-    study, emb = load(data_dir, embeddings=needs_emb) if set(stages) - {"plot", "report"} else (None, None)
+    needs_emb = bool(set(stages) - {"plot", "report", "headline", "manifest"})
+    study, emb = load(data_dir, embeddings=needs_emb) if set(stages) - {"plot", "report", "manifest"} else (None, None)
     for s in stages:
         log(f"== {s}")
         if s == "leakage":
@@ -317,6 +390,8 @@ def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True
             stage_grouped(study, emb, out, log)
         elif s == "headline":
             stage_headline(study, out, data_dir, log=log)
+        elif s == "manifest":
+            stage_manifest(data_dir, out)
         elif s == "ablation":
             stage_ablation(study, emb, out, log)
         elif s == "plot":

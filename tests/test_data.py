@@ -91,3 +91,16 @@ def test_pareto_models_drop_dominated_models():
     s = pd.DataFrame({"model": ["a", "b", "c", "d"], "accuracy": [0.3, 0.2, 0.6, 0.9], "mean_cost_usd": [1.0, 2.0, 3.0, 10.0]})
     assert data.pareto_models(s).model.tolist() == ["a", "c", "d"]
     assert np.isclose(data.pareto_models(s).accuracy.max(), 0.9)
+
+
+def test_committed_manifest_adds_up():
+    import json
+
+    man = json.loads((RESULTS / "manifest.json").read_text())
+    assert man["source"]["sha256"] == data.SHA256 and man["source"]["revision"] == data.REVISION
+    assert {x["eval"] for x in man["excluded"]["by_eval"]} == data.GRADED_EVALS | data.DROPPED_EVALS
+    assert man["excluded"]["prompts"] == sum(x["prompts"] for x in man["excluded"]["by_eval"])
+    assert man["source"]["prompts"] == man["excluded"]["prompts"] + man["study"]["prompts"]
+    assert man["study"]["prompts"] == sum(man["study"]["by_benchmark"].values())
+    for x in man["excluded"]["by_eval"]:  # graded evals really have scores other than 0 and 1
+        assert (set(x["distinct_scores"]) - {0.0, 1.0}) or x["eval"] in data.DROPPED_EVALS
