@@ -12,7 +12,7 @@ from sklearn.metrics import roc_auc_score
 
 from . import policy
 from .calibrate import brier, ece, reliability_table
-from .features import cached_embeddings
+from .features import NeighbourDifficulty, cached_embeddings
 from .models import safe_log_loss
 from .validate import (
     ROUTED,
@@ -85,11 +85,15 @@ def length_scores(study: pd.DataFrame) -> np.ndarray:
 
 
 def stage_leakage(study, emb, out: Path, log=print) -> dict:
-    """Same model and features, different splits; plus the neighbour feature computed with in-sample labels."""
+    """Same model and features, different splits; plus two ways of computing the neighbour feature wrongly."""
     y, cost, groups = labels(study), costs(study), study.cluster.to_numpy()
+    # The bug: neighbour difficulty computed once on the whole dataset before splitting. Every row,
+    # test rows included, then counts its own label among its neighbours.
+    whole = NeighbourDifficulty(leaky=True).fit_transform(emb, y, groups)
     configs = [
         ("random", random_splits(len(study)), {}),
-        ("random + in-sample neighbour feature", random_splits(len(study)), {"leaky_knn": True}),
+        ("random + neighbour feature computed before splitting", random_splits(len(study)), {"precomputed_neighbours": whole}),
+        ("random + neighbour feature in-sample on training rows only", random_splits(len(study)), {"leaky_knn": True}),
         ("grouped by near-duplicate cluster", grouped_splits(groups), {}),
         ("leave-one-benchmark-out", lobo_splits(study.benchmark.to_numpy(), groups), {}),
     ]
@@ -209,10 +213,44 @@ def stage_ablation(study, emb, out: Path, log=print) -> dict:
     return report
 
 
+def plot_frontier(out: Path, prefix: str = "lobo") -> Path:
+    """Cost-quality curves from results/<prefix>_curves.csv and the single-tier points."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    curves = pd.read_csv(out / f"{prefix}_curves.csv")
+    report = json.loads((out / f"{prefix}.json").read_text())
+    ref_cost = report["singles"]["frontier"]["mean_cost_usd"]
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    style = {"random_mixture": dict(color="0.6", ls="--", lw=1), "length_heuristic": dict(color="0.35", ls=":", lw=1.5)}
+    for method, g in curves.groupby("method", sort=False):
+        idx = policy.pareto_front(g.cost.to_numpy(), g.accuracy.to_numpy())
+        g = g.iloc[idx]
+        ax.plot(100 * g.cost / ref_cost, 100 * g.accuracy, label=method.replace("_", " "), **style.get(method, dict(lw=1.5)))
+    for tier, v in report["singles"].items():
+        ax.scatter(100 * v["mean_cost_usd"] / ref_cost, 100 * v["accuracy"], color="k", zorder=3, s=15)
+        ax.annotate(f"always {tier}", (100 * v["mean_cost_usd"] / ref_cost, 100 * v["accuracy"]), fontsize=8,
+                    xytext=(4, -10), textcoords="offset points")
+    ax.axhline(100 * (report["singles"]["frontier"]["accuracy"] - MAX_DROP), color="0.8", lw=0.8)
+    ax.set_xlabel("cost, % of always-gpt-4")
+    ax.set_ylabel("accuracy, %")
+    title = "held-out benchmarks (leave-one-benchmark-out)" if prefix == "lobo" else "in-distribution (grouped 5-fold)"
+    ax.set_title(f"Cost-quality frontier, {title}", fontsize=10)
+    ax.legend(fontsize=7, loc="lower right")
+    fig.tight_layout()
+    path = out.parent / "docs" / f"frontier_{prefix}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+    return path
+
+
 def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True)) -> None:
     t0 = time.time()
-    study, emb = load(data_dir)
-    stages = ["lobo", "leakage", "ablation", "grouped", "explain", "drift"] if stage == "all" else [stage]
+    stages = ["lobo", "leakage", "ablation", "grouped", "explain", "drift", "plot", "report"] if stage == "all" else [stage]
+    study, emb = load(data_dir) if set(stages) - {"plot", "report"} else (None, None)
     for s in stages:
         log(f"== {s}")
         if s == "leakage":
@@ -223,6 +261,13 @@ def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True
             stage_grouped(study, emb, out, log)
         elif s == "ablation":
             stage_ablation(study, emb, out, log)
+        elif s == "plot":
+            for prefix in ("lobo", "grouped"):
+                plot_frontier(out, prefix)
+        elif s == "report":
+            from .report import write
+
+            log(f"wrote {write(out)}")
         elif s == "explain":
             from .explain import stage_explain
 

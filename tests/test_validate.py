@@ -56,3 +56,25 @@ def test_nested_fold_outputs(study_emb):
     frame = validate.predictions_frame([res])
     assert set(frame.calibration) == {"raw", "platt", "isotonic"}
     assert set(frame.row) == set(split[2])
+
+
+def test_neighbours_computed_before_splitting_leak_test_labels(study_emb):
+    """The bug the leakage experiment reproduces: the test rows' own labels reach their features."""
+    from routecal.features import NeighbourDifficulty
+
+    study, emb = study_emb
+    y, groups = validate.labels(study), study.cluster.to_numpy()
+    train, test = np.arange(0, 240), np.arange(240, len(study))
+    whole = NeighbourDifficulty(k=5, leaky=True).fit_transform(emb, y, groups)
+    _, x_te, _ = validate.featurise(study, emb, train, test, {"precomputed_neighbours": whole, "svd_dim": 8})
+    y2 = y.copy()
+    y2[test] = 1 - y2[test]
+    whole2 = NeighbourDifficulty(k=5, leaky=True).fit_transform(emb, y2, groups)
+    _, x_te2, _ = validate.featurise(study, emb, train, test, {"precomputed_neighbours": whole2, "svd_dim": 8})
+    assert not np.array_equal(x_te, x_te2)  # test labels changed the test features: leakage
+    _, clean, _ = validate.featurise(study, emb, train, test, {"svd_dim": 8})
+    flipped = study.copy()
+    cols = ["correct_cheap", "correct_mid", "correct_frontier"]
+    flipped.loc[test, cols] = 1 - flipped.loc[test, cols]
+    _, clean2, _ = validate.featurise(flipped, emb, train, test, {"svd_dim": 8})
+    np.testing.assert_array_equal(clean, clean2)  # the real pipeline: they do not

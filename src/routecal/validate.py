@@ -86,11 +86,21 @@ class FoldResult:
 
 
 def featurise(study, emb, tr, te, feature_kwargs=None, seed=0) -> tuple[np.ndarray, np.ndarray, RouterFeatures]:
-    """Fit the feature pipeline on rows `tr` only, and transform `tr` (out-of-fold neighbours) and `te`."""
-    f = RouterFeatures(seed=seed, **(feature_kwargs or {}))
+    """Fit the feature pipeline on rows `tr` only, and transform `tr` (out-of-fold neighbours) and `te`.
+
+    `feature_kwargs["precomputed_neighbours"]` (n_rows, 4) replaces the neighbour feature with values
+    computed elsewhere. It exists only for the leakage experiment, to reproduce the bug of computing
+    the feature on the whole dataset before splitting."""
+    fk = dict(feature_kwargs or {})
+    pre = fk.pop("precomputed_neighbours", None)
+    if pre is not None:
+        fk["use_knn"] = False
+    f = RouterFeatures(seed=seed, **fk)
     y_all, groups = labels(study), study.cluster.to_numpy()
     x_tr = f.fit_transform(study.iloc[tr], None if emb is None else emb[tr], y_all[tr], groups[tr])
     x_te = f.transform(study.iloc[te], None if emb is None else emb[te]) if len(te) else np.empty((0, x_tr.shape[1]))
+    if pre is not None:
+        x_tr, x_te = np.hstack([x_tr, pre[tr]]), np.hstack([x_te, pre[te]])
     return x_tr, x_te, f
 
 

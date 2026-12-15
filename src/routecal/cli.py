@@ -102,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
     d.set_defaults(fn=cmd_data)
 
     e = sub.add_parser("eval", help="run the experiments and write results/")
-    e.add_argument("--stage", default="all", choices=["all", "leakage", "lobo", "grouped", "ablation", "explain", "drift"])
+    stages = ["all", "leakage", "lobo", "grouped", "ablation", "explain", "drift", "plot", "report"]
+    e.add_argument("--stage", default="all", choices=stages)
     e.set_defaults(fn=cmd_eval)
 
     t = sub.add_parser("train", help="fit the served router on every study row")
