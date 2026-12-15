@@ -1,0 +1,119 @@
+{
+  "control: random 20% vs rest": {
+    "n_reference": 2000,
+    "n_batch": 2000,
+    "alerts": [],
+    "max_psi": 0.013215644315697413
+  },
+  "arc-challenge vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 1470,
+    "alerts": [
+      "n_lines",
+      "log_words",
+      "log_chars",
+      "upper_frac",
+      "n_questions",
+      "n_choices",
+      "wh_words",
+      "punct_frac",
+      "type_token_ratio",
+      "n_numbers"
+    ],
+    "max_psi": 4.067458676576516
+  },
+  "hellaswag vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 2000,
+    "alerts": [
+      "n_lines",
+      "upper_frac",
+      "log_words",
+      "log_chars",
+      "type_token_ratio",
+      "n_questions",
+      "n_choices",
+      "punct_frac",
+      "mean_word_len",
+      "char_entropy",
+      "digit_frac",
+      "wh_words"
+    ],
+    "max_psi": 10.160243555284797
+  },
+  "mbpp vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 427,
+    "alerts": [
+      "n_choices",
+      "n_lines",
+      "log_chars",
+      "log_words",
+      "char_entropy",
+      "type_token_ratio",
+      "upper_frac",
+      "punct_frac",
+      "n_questions",
+      "wh_words",
+      "n_numbers",
+      "digit_frac"
+    ],
+    "max_psi": 10.385380179064327
+  },
+  "mmlu vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 2000,
+    "alerts": [
+      "log_words",
+      "log_chars",
+      "upper_frac",
+      "n_questions",
+      "type_token_ratio",
+      "char_entropy",
+      "mean_word_len",
+      "punct_frac"
+    ],
+    "max_psi": 1.7253154247595095
+  },
+  "openai-evals vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 1339,
+    "alerts": [
+      "n_choices",
+      "n_lines",
+      "mean_word_len",
+      "upper_frac",
+      "cjk_frac",
+      "char_entropy",
+      "log_words",
+      "log_chars",
+      "punct_frac",
+      "type_token_ratio",
+      "n_questions",
+      "digit_frac",
+      "n_numbers"
+    ],
+    "max_psi": 11.158651398532696
+  },
+  "winogrande vs other benchmarks": {
+    "n_reference": 2000,
+    "n_batch": 1267,
+    "alerts": [
+      "n_choices",
+      "n_lines",
+      "log_chars",
+      "log_words",
+      "type_token_ratio",
+      "upper_frac",
+      "punct_frac",
+      "wh_words",
+      "n_questions",
+      "n_numbers",
+      "digit_frac",
+      "math_markers",
+      "mean_word_len",
+      "char_entropy"
+    ],
+    "max_psi": 11.257599653855651
+  }
+}

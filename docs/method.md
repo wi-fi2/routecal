@@ -108,8 +108,10 @@ out-of-fold predictions the deployable threshold is chosen on. The feature pipel
 inner and outer fold.
 
 **Leakage experiment.** The same LightGBM (first grid entry, no tuning) and features under random,
-grouped and LOBO splits, plus random splits with the neighbour feature computed in-sample (each
-training row's neighbours include itself, the classic target-leak bug). The gap is reported as is.
+grouped and LOBO splits, plus two ways of computing the neighbour feature wrongly under random
+splits: (a) once on the whole dataset before splitting, with each row among its own neighbours, so
+test rows' labels reach their features; (b) in-sample on the training rows only, so training rows
+see their own label but test rows do not. The gaps are reported as they came out.
 
 ## Calibration
 
