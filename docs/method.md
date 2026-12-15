@@ -37,7 +37,9 @@ abstract2title, bias detection, accounting audit), Winogrande (1,267) and MBPP (
 [`results/models.csv`](../results/models.csv). Five are Pareto-efficient (no other model is both
 cheaper and more accurate). The rule, fixed before any routing result was seen: frontier = the most
 accurate model; mid = the most accurate Pareto model costing at most 1/10 of the frontier;
-cheap = the most accurate Pareto model costing at most 3/4 of mid.
+cheap = the most accurate Pareto model costing at most 3/4 of mid. The rule was fixed before any routing
+result was seen, but it was applied to summaries over the whole study set, all six benchmarks
+included, so the choice of tiers is not itself held out from the leave-one-benchmark-out test sets.
 
 | Tier | Model | Accuracy | Mean cost per prompt |
 |---|---|---:|---:|
@@ -90,7 +92,8 @@ These sit in a scikit-learn `ColumnTransformer` (structural passthrough, TF-IDF 
 
 Logistic regression (standardised features), scikit-learn `HistGradientBoostingClassifier`,
 LightGBM and XGBoost. Hyperparameters come from a small grid (`models.GRIDS`) searched by
-out-of-fold log loss in the inner folds. The grids are small because the machine the experiments ran
+out-of-fold log loss in the inner folds: two entries for logistic regression and LightGBM, one each
+for HistGradientBoosting and XGBoost (so for those two the search is a no-op). The grids are small because the machine the experiments ran
 on was shared with other heavy jobs (load average 20-35 on 8 cores during the runs); this is a limit
 of the study, not a choice made from results.
 
@@ -106,7 +109,9 @@ Three outer splits:
 
 Inside each outer training set a 3-fold GroupKFold (by cluster) does three jobs: picks
 hyperparameters, produces the out-of-fold predictions the calibrators are fit on, and produces the
-out-of-fold predictions the deployable threshold is chosen on. The feature pipeline is refit in every
+out-of-fold predictions the deployable threshold is chosen on. These inner folds mix the training benchmarks, so
+everything chosen on them is chosen in-distribution, even inside a leave-one-benchmark-out fold. An
+inner leave-one-benchmark-out for the threshold would match the outer test; it was not run. The feature pipeline is refit in every
 inner and outer fold.
 
 **Leakage experiment.** The same LightGBM (first grid entry, no tuning) and features under random,

@@ -70,13 +70,15 @@ What the data says:
 
 1. **Routing across benchmarks is hard, and the gain over random is modest.** On a held-out
    benchmark the classifiers' AUC falls to 0.52 to 0.53 for the cheap tier (close to chance) and
-   0.62 to 0.63 for the mid tier. The gradient-boosted routers beat random routing between about
-   35% and 80% of gpt-4's cost ([plot](docs/frontier_lobo.png)). Below that they do worse than
-   random, because they send prompts to the cheap model on near-chance predictions.
+   0.62 to 0.63 for the mid tier. On the test curves the gradient-boosted routers beat random
+   routing at every point from about 34% to 36% of gpt-4's cost upward, by at most 1.8 to 2.3 pts
+   ([plot](docs/frontier_lobo.png), [results/lobo_curves.csv](results/lobo_curves.csv)). Below that
+   they do worse than random, because they send prompts to the cheap model on near-chance
+   predictions.
 2. **A threshold tuned in-distribution does not transfer.** Chosen on the training benchmarks to cost
    at most 1 pt, it lost 2.00 to 3.02 pts on the held-out ones for every gradient-boosted variant.
-   Calibration does not fix this; it is a shift problem. On held-out MMLU the threshold
-   overshot by 4.14 pts, and on HellaSwag it held (0.73 pts).
+   Calibration does not fix this; it is a shift problem. On held-out MMLU the default router lost
+   4.14 pts in all, 3.14 pts beyond the 1-pt target; on HellaSwag it held (0.73 pts).
 3. **Calibration works where the data matches.** Isotonic scaling cut LightGBM's ECE from 0.0183 to
    0.0085 (mid tier) in-distribution, and from 0.0714 to 0.0487 on held-out benchmarks, with Brier
    improving in both cases. Platt and isotonic are close; isotonic's step function makes the
@@ -103,9 +105,11 @@ version of the bug, where only the training rows see their own label, made resul
 
 ### Other findings
 
-- **Features** (leave-one-benchmark-out, LightGBM): structural features alone save 5.8%, adding
-  TF-IDF gives 8.7% and adding embeddings 13.0%. The out-of-fold neighbour feature then gives
-  10.7%, so it did not help across benchmarks even though SHAP ranks it first in-distribution.
+- **Features** (leave-one-benchmark-out, LightGBM, untuned and uncalibrated, best threshold):
+  structural features alone save 5.8%, adding TF-IDF gives 8.7% and adding embeddings 13.0%
+  [10.9, 14.4]. The out-of-fold neighbour feature then *lowers* it to 10.7% [9.3, 12.7]: it hurt
+  across benchmarks, even though SHAP ranks it first in-distribution. (The two intervals overlap;
+  they come from separate runs, not a paired comparison.)
 - **Drift**: the PSI/KS check flags every benchmark against the others (max PSI 4.3 to 18.2, 11 to 16
   of 20 features alerting) and nothing on a random split (max PSI 0.013). Each benchmark is a
   different distribution, which explains finding 1.
@@ -116,7 +120,13 @@ version of the bug, where only the training rows see their own label, made resul
 (1,432 prompts) is held out as the drift reference. The threshold chosen on inner folds is 0.845
 ([results/served_model.json](results/served_model.json)). Through `routecal drift`, a random batch of
 1,000 study prompts raised no alert (max PSI 0.03, exit code 0), while the 427 MBPP prompts raised
-15 (max PSI 12.2, exit code 1; [results/](results)). On the shared M1, the first `/route` call took
+15 (max PSI 12.2, exit code 1; [results/](results)).
+
+The served model keeps the neighbour feature, although the ablation above says it hurt on held-out
+benchmarks: the headline numbers were measured with it, and the deployable-threshold result without
+it was never measured, so swapping it out would serve a configuration nobody evaluated. It costs
+size: its stored training embeddings and labels pickle to about 42 MB of the artifact's 58 MB. `routecal
+train --no-neighbours` builds the router without it. On the shared M1, the first `/route` call took
 19 s because it starts the embedding worker and loads bge-small, and later calls took about 0.2 s.
 
 ## How it works
@@ -191,16 +201,27 @@ heavy jobs shared the machine. Embedding the prompts took another 31 minutes.
   training-benchmark threshold column is the deployable one. Percentile intervals for a
   best-of-curve statistic are irregular: for XGBoost + isotonic the estimate (8.7%) sits near the
   lower end of its interval [8.3, 16.1].
-- **Small tuning grids.** One to two configurations per model, because the machine was shared (load
-  average 20 to 130 on 8 cores during the runs). Inner-fold tuning picked the same configuration in
-  every fold ([results/lobo_params.json](results/lobo_params.json)). Better tuning might move the
-  gradient-boosting numbers. It is unlikely to fix shift.
-- **The best variant was picked after seeing the results.** The default (LightGBM + isotonic) was
-  fixed in advance. XGBoost + Platt is reported because it is the best of 12, and it carries that
-  selection bias.
+- **Almost no tuning.** The grids have two entries for logistic regression and LightGBM and one
+  each for HistGradientBoosting and XGBoost, so for those two the inner-fold "tuning" was a no-op.
+  The grids are small because the machine was shared with other heavy jobs. Where there was a
+  choice, every fold picked the same entry ([results/lobo_params.json](results/lobo_params.json)).
+  Better tuning might move the gradient-boosting numbers. It is unlikely to fix shift.
+- **Inner folds are in-distribution by design.** The threshold, the calibrators and the
+  hyperparameters are chosen on inner GroupKFold folds that mix the five training benchmarks, so
+  they are tuned for data like the training set; that is a likely reason the threshold overshoots
+  on a new benchmark. Choosing the threshold by an inner leave-one-benchmark-out over the five training
+  benchmarks is the obvious next experiment. It was not run.
+- **The tiers were chosen on the whole study set.** The tier rule was fixed before any routing
+  result, but it was applied to accuracy and cost summaries over all 28,587 prompts, held-out
+  benchmarks included ([results/models.csv](results/models.csv)). The choice of models is not
+  itself held out.
+- **Variants other than the default were picked after seeing the results.** The default
+  (LightGBM + isotonic) was fixed in advance. The other rows of the headline table, and XGBoost +
+  Platt as the best of 12 on the best-threshold column, carry that selection bias.
 - **Prompts are cut to 256 tokens for the embeddings.** Long MMLU law questions lose their ends.
 - **The Docker image was not built locally**, since this machine has no Docker. CI builds it.
-- **The artifact is 58 MB**, mostly the training embeddings the neighbour feature searches.
+- **The artifact is 58 MB**, about 42 MB of it the training embeddings and labels the neighbour
+  feature searches (see [the served model](#the-served-model)).
 - **The embedder runs in a separate process.** On macOS, torch in the same process as LightGBM
   hangs or crashes on OpenMP initialisation whatever the import order, so `embedder.py` runs in a
   spawned worker (tested: the router process never imports torch).

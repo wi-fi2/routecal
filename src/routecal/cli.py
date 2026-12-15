@@ -58,7 +58,8 @@ def cmd_train(args) -> None:
     from .ops import save, train_router
 
     study, emb = load(args.data_dir, embeddings=not args.no_embed)
-    router = train_router(study, emb, model_name=args.model, calibration=args.calibration, max_drop=args.max_drop)
+    fk = {"use_knn": False} if args.no_neighbours else None
+    router = train_router(study, emb, model_name=args.model, calibration=args.calibration, max_drop=args.max_drop, feature_kwargs=fk)
     save(router, args.out)
     print(json.dumps({"artifact": str(args.out), "version": router.version, "schema": router.schema, "threshold": router.threshold,
                       **router.notes}, indent=2))
@@ -111,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--calibration", default="isotonic", choices=["platt", "isotonic"])
     t.add_argument("--max-drop", type=float, default=0.01, help="accuracy drop vs always-frontier the threshold may cost")
     t.add_argument("--no-embed", action="store_true", help="structural + tf-idf features only; serves without torch")
+    t.add_argument("--no-neighbours", action="store_true",
+                   help="leave out the neighbour-difficulty feature (it hurt on held-out benchmarks; saves ~42 MB)")
     t.add_argument("--out", type=Path, default=Path("artifacts/router.joblib"))
     t.set_defaults(fn=cmd_train)
 
