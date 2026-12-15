@@ -16,7 +16,8 @@ from scipy.stats import ks_2samp
 from . import __version__
 from .calibrate import CALIBRATORS
 from .data import TIERS
-from .features import EMBED_MAX_TOKENS, EMBED_MODEL, EMBED_REVISION, STRUCTURAL, RouterFeatures, embed_texts, structural_features
+from .embedder import EMBED_MAX_TOKENS, EMBED_MODEL, EMBED_REVISION, embed_texts
+from .features import STRUCTURAL, RouterFeatures, structural_features
 from .models import GRIDS, make_model
 from .policy import assign, choose_threshold
 from .validate import ROUTED, TIER_NAMES, costs, featurise, inner_oof, labels, select, with_structural

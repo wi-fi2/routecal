@@ -80,3 +80,13 @@ def test_drift_report_flags_shifted_columns(router):
     shifted = ops.drift_report(router.reference, ops.batch_frame(router, long_prompts))
     assert "log_chars" in shifted["alerts"]
     assert isinstance(pd.DataFrame(shifted["columns"]).T, pd.DataFrame)
+
+
+def test_router_process_never_imports_torch():
+    """The embedder runs in its own process: on macOS, torch next to LightGBM's OpenMP runtime hangs or crashes."""
+    import subprocess
+    import sys
+
+    code = "import sys, routecal.ops, routecal.api, lightgbm; print('torch' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "False"
