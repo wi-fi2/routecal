@@ -25,14 +25,13 @@ def test_benchmark_of_groups_evals_into_source_benchmarks():
 
 
 def test_unpickler_loads_a_dataframe(tmp_path):
-    df = pd.DataFrame({"a": [1.0, 2.0], "b": ["x", "y"]})
+    # Object-dtype strings, as in the RouterBench file. (pandas 3 would otherwise store strings in an
+    # Arrow array, which pickles through pyarrow internals the allow-list deliberately leaves out.)
+    df = pd.DataFrame({"a": [1.0, 2.0], "b": pd.Series(["x", "y"], dtype=object)})
+    df.columns = pd.Index(["a", "b"], dtype=object)
     path = tmp_path / "ok.pkl"
     df.to_pickle(path)
-    try:
-        loaded = data.load_pickle_safely(path)
-    except pickle.UnpicklingError as e:  # a pandas/numpy version that pickles through other internals
-        pytest.skip(f"this pandas pickles through classes outside the RouterBench allow-list: {e}")
-    pd.testing.assert_frame_equal(loaded, df)
+    pd.testing.assert_frame_equal(data.load_pickle_safely(path), df)
 
 
 def test_unpickler_refuses_code_execution(tmp_path):

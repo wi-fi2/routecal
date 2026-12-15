@@ -12,8 +12,10 @@ Everything here is reproduced by `routecal data && routecal eval`. Numbers are i
 **Pickle handling.** The dataset is published only as pickles, and the Hugging Face datasets server
 has no Parquet conversion of it ("no supported data files"). `routecal data` downloads the file from
 the official repo at the pinned commit, checks the SHA-256, and loads it with an unpickler that
-refuses every global except the eleven pandas/numpy names a DataFrame needs (found by listing the
-file's pickle opcodes before ever loading it). It is re-saved as Parquet straight away; nothing
+refuses every global outside a 16-entry allow-list: the pandas and numpy names a DataFrame with
+object-dtype columns needs, under both their old and new module paths, plus `builtins.slice` (found by
+listing the file's pickle opcodes before ever loading it). pyarrow internals are not on the list, so a
+pickle with Arrow-backed columns is refused. It is re-saved as Parquet straight away; nothing
 downstream reads the pickle. A long table (prompt x model: score, cost) is built from the Parquet
 file in DuckDB.
 

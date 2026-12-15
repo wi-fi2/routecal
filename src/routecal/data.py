@@ -62,6 +62,10 @@ _ALLOWED_GLOBALS = {
     ("pandas.core.indexes.base", "_new_Index"),
     ("pandas.core.indexes.base", "Index"),
     ("pandas.core.indexes.range", "RangeIndex"),
+    # the same three classes under their public names, which is how pandas 3 pickles them
+    ("pandas", "DataFrame"),
+    ("pandas", "Index"),
+    ("pandas", "RangeIndex"),
 }
 
 
