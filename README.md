@@ -12,22 +12,55 @@ The project is mostly about measuring this honestly: leakage-safe features, grou
 leave-one-benchmark-out validation, out-of-fold calibration, bootstrap intervals, and a leakage
 experiment that shows how far a careless setup would overstate the result.
 
-## Results
+## Headline
 
-All numbers are measured on the 28,587 RouterBench prompts with binary correctness. Always-gpt-4
-gets 81.61% right at $0.00187 per prompt. Intervals are 95% bootstraps over prompts. Full tables:
-[docs/results.md](docs/results.md). Raw numbers: [results/](results).
+On benchmarks the router never saw (train on five source benchmarks, test on the sixth, pooled over
+all six), with the routing threshold chosen in advance on the training benchmarks, as a deployed
+router would have to:
 
-**On benchmarks held out entirely** (train on five source benchmarks, test on the sixth, pooled
-over all six):
+| Router | Cost saved vs always-gpt-4 | Accuracy drop (pts) | Random routing at the same cost: drop (pts) | Router minus random (pts) |
+|---|---|---|---|---|
+| LightGBM + isotonic (the default, fixed before any result) | 17.5% [17.0, 18.0] | 2.37 [2.12, 2.59] | 2.68 [2.55, 2.82] | 0.32 [0.11, 0.53] |
+| XGBoost + isotonic | 20.6% [20.1, 21.2] | 2.00 [1.75, 2.24] | 3.16 [3.00, 3.31] | 1.16 [0.93, 1.38] |
+| HistGradientBoosting + isotonic | 22.1% [21.5, 22.7] | 2.21 [1.97, 2.47] | 3.38 [3.23, 3.53] | 1.17 [0.94, 1.39] |
+| Logistic regression + Platt, same features | 26.9% [26.2, 27.6] | 4.63 [4.33, 4.94] | 4.12 [3.92, 4.31] | -0.51 [-0.75, -0.27] |
+| Length heuristic (short prompts to Yi-34B) | 10.8% [10.1, 11.5] | 1.46 [1.28, 1.64] | 1.66 [1.53, 1.80] | 0.20 [0.01, 0.37] |
 
-| Router | Cost saved within 1 pt of gpt-4's accuracy (threshold read off the test curve) | Accuracy kept at 50% of gpt-4's cost | Threshold chosen on training benchmarks: cost saved / accuracy lost |
-|---|---|---|---|
-| LightGBM + isotonic (the default, fixed before any result) | 6.8% [4.0, 10.7] | 92.3% [91.1, 92.8] | 17.5% / 2.37 pts |
-| XGBoost + Platt (best of 12 variants, picked after seeing results) | 16.8% [14.7, 19.1] | 92.7% [92.1, 93.2] | 26.0% / 2.85 pts |
-| Logistic regression + Platt, same features | 6.1% [5.1, 6.5] | 91.3% [90.7, 91.7] | 26.9% / 4.63 pts |
-| Length heuristic (short prompts to Yi-34B) | 10.0% [9.3, 10.8] | 85.0% [84.4, 85.5] | 10.8% / 1.46 pts |
-| Random routing at matched cost | 6.5% [6.2, 6.8] | 90.6% [90.2, 91.0] | - |
+- **The 1-point target is missed on unseen benchmarks.** The threshold was chosen to cost at most
+  1 pt of accuracy on the training benchmarks. On the held-out ones the default router saves 17.5%
+  and loses 2.37 pts, and all nine gradient-boosted variants (three models x raw / Platt / isotonic)
+  lose 2.00 to 3.02 pts.
+- **At the cost it lands on, it beats random routing, by a little.** Random routing that spends
+  exactly what the router spent loses 2.68 pts, so the default router is 0.32 pts [0.11, 0.53]
+  better. Across the nine gradient-boosted variants the margin is 0.32 to 1.17 pts, every interval
+  above zero. Logistic regression on the same features does worse than random (-0.45 to -0.55 pts).
+- **Per benchmark it varies widely.** For the default router, cost saved is 0.2% / 7.9% / 29.1%
+  (min / median / max over the six held-out benchmarks), the accuracy drop 0.00 / 0.40 / 4.14 pts,
+  and the margin over random 0.06 / 0.22 / 0.84 pts. The unweighted mean of the six is 10.4% saved,
+  1.07 pts lost and 0.36 pts better than random. The pooled numbers are dominated by MMLU (14,042
+  prompts) and HellaSwag (10,042).
+
+Always-gpt-4 gets 81.61% right at $0.00187 per prompt on the 28,587 RouterBench prompts with binary
+correctness. Intervals are 95% paired percentile bootstraps over prompts (1,000 resamples): the
+router, the single models and the random mixture are recomputed on the same resample. The fitted
+models and thresholds stay fixed, so the intervals leave out benchmark-level uncertainty (six
+benchmarks are six draws) and the uncertainty from refitting. Only the default was chosen in advance;
+the other rows were picked for this table after seeing the results. All twelve variants:
+[docs/results.md](docs/results.md#headline-the-deployable-router-on-held-out-benchmarks-against-random-routing-at-the-same-cost),
+raw numbers: [results/headline.json](results/headline.json).
+
+## More results
+
+**Best threshold read off the test curve** (an upper bound: the threshold is picked on the test data)
+and accuracy at a fixed budget, on the same held-out benchmarks:
+
+| Router | Cost saved within 1 pt of gpt-4's accuracy | Accuracy kept at 50% of gpt-4's cost |
+|---|---|---|
+| LightGBM + isotonic (default) | 6.8% [4.0, 10.7] | 92.3% [91.1, 92.8] |
+| XGBoost + Platt (best of 12 variants on this column, picked after seeing results) | 16.8% [14.7, 19.1] | 92.7% [92.1, 93.2] |
+| Logistic regression + Platt, same features | 6.1% [5.1, 6.5] | 91.3% [90.7, 91.7] |
+| Length heuristic | 10.0% [9.3, 10.8] | 85.0% [84.4, 85.5] |
+| Random routing at matched cost | 6.5% [6.2, 6.8] | 90.6% [90.2, 91.0] |
 
 **In-distribution** (5-fold grouped by near-duplicate cluster, every benchmark on both sides), the
 same LightGBM + isotonic router saves 27.7% [24.6, 30.3] within 1 pt, and the threshold chosen on

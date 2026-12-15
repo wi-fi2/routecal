@@ -95,3 +95,26 @@ def test_an_oracle_router_saves_more_than_random():
     k, c = policy.outcome_matrices(oracle, correct, cost, thr)
     out = policy.bootstrap_operating_points({"oracle": (k, c, None)}, correct, cost, n_boot=50)
     assert out["oracle"]["saving_at_drop"]["lo"] > out["random_matched_cost"]["saving_at_drop"]["hi"]
+
+
+def test_random_accuracy_at_cost_follows_the_pareto_line_between_tiers():
+    acc, cost = np.array([0.4, 0.6, 0.8]), np.array([1.0, 2.0, 10.0])
+    assert policy.random_accuracy_at_cost(acc, cost, cost).tolist() == pytest.approx(acc.tolist())
+    assert policy.random_accuracy_at_cost(acc, cost, 6.0) == pytest.approx(0.7)  # halfway from mid to frontier
+    # a dominated tier (dearer and worse than another) is never part of the line
+    assert policy.random_accuracy_at_cost(np.array([0.4, 0.3, 0.8]), cost, 2.0) == pytest.approx(0.4 + 0.4 / 9)
+
+
+def test_paired_vs_random_gives_zero_for_always_frontier_and_credit_to_an_oracle():
+    _, correct, cost = _toy(n=2000)
+    rows = np.arange(len(correct))
+    always = policy.paired_vs_random(correct[:, 2], cost[:, 2], correct, cost, n_boot=50)
+    for k in ("saving", "drop", "random_drop", "gain_over_random"):
+        assert abs(always[k]["estimate"]) < 1e-9 and abs(always[k]["lo"]) < 1e-9 and abs(always[k]["hi"]) < 1e-9
+
+    # an oracle: the cheapest tier that is right, else the frontier
+    tier = np.where(correct[:, 0] == 1, 0, np.where(correct[:, 1] == 1, 1, 2))
+    oracle = policy.paired_vs_random(correct[rows, tier], cost[rows, tier], correct, cost, n_boot=50)
+    assert oracle["saving"]["estimate"] > 0.5 and oracle["drop"]["estimate"] <= 0
+    assert oracle["gain_over_random"]["lo"] > 0.1
+    assert oracle["gain_over_random"]["estimate"] == pytest.approx(oracle["random_drop"]["estimate"] - oracle["drop"]["estimate"])

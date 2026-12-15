@@ -192,6 +192,60 @@ def per_benchmark(study, rows, p, t, yr, cr) -> list[dict]:
     return out
 
 
+HEADLINE_METHODS = [f"{m}/{c}" for m in ("lgbm", "xgb", "hgb", "logreg") for c in ("isotonic", "platt", "raw")]
+
+
+def stage_headline(study, out: Path, data_dir: Path, log=print, n_boot: int = N_BOOT) -> dict:
+    """The deployable operating point on held-out benchmarks, against random routing at the same cost.
+
+    Each LOBO fold applies the threshold its training benchmarks chose (inner out-of-fold, <= 1 pt
+    drop there) to the held-out benchmark. This reads the cached LOBO predictions written by the lobo
+    stage and fits nothing. Pooled numbers carry a paired bootstrap over prompts; per-benchmark numbers
+    are point estimates, summarised as min / median / max and an unweighted mean over the six.
+    """
+    preds = pd.read_parquet(data_dir / "lobo_predictions.parquet")
+    y, cost = labels(study), costs(study)
+    bench = study.benchmark.to_numpy()
+    methods = {}
+    for name in HEADLINE_METHODS:
+        m, cal = name.split("/")
+        d = preds[(preds.model == m) & (preds.calibration == cal)]
+        wide = d.pivot(index="row", columns="tier", values="p")[list(ROUTED)]
+        rows = wide.index.to_numpy()
+        thr = d[d.tier == ROUTED[0]].set_index("row").threshold.reindex(rows).to_numpy()
+        methods[name] = (rows, wide.to_numpy(), thr)
+    # the length heuristic, its cut-off chosen per fold on the training benchmarks the same way
+    ls = length_scores(study)
+    lrows, lthr = [], []
+    for _, train, test in lobo_splits(bench, study.cluster.to_numpy()):
+        lrows.append(test)
+        lthr.append(np.full(len(test), policy.choose_threshold(ls[train], y[train], cost[train], MAX_DROP)))
+    lrows = np.concatenate(lrows)
+    methods["length_heuristic"] = (lrows, ls[lrows], np.concatenate(lthr))
+
+    report = {"n": int(len(y)), "max_drop": MAX_DROP, "n_boot": n_boot, "methods": {}}
+    for name, (rows, p, thr) in methods.items():
+        log(f"  headline {name}")
+        tier = policy.assign(p, thr)
+        kr, cr_ = y[rows, tier].astype(float), cost[rows, tier]
+        pooled = policy.paired_vs_random(kr, cr_, y[rows], cost[rows], n_boot=n_boot)
+        per = []
+        for b in sorted(np.unique(bench)):
+            mb = bench[rows] == b
+            yb, cb = y[rows][mb], cost[rows][mb]
+            ref_acc, ref_cost = yb[:, 2].mean(), cb[:, 2].mean()
+            acc, spend = kr[mb].mean(), cr_[mb].mean()
+            rand = float(policy.random_accuracy_at_cost(yb.mean(0), cb.mean(0), spend))
+            per.append({"benchmark": b, "n": int(mb.sum()), "saving": float(1 - spend / ref_cost), "drop": float(ref_acc - acc),
+                        "random_drop": float(ref_acc - rand), "gain_over_random": float(acc - rand)})
+        spread = {k: {"min": float(np.min([r[k] for r in per])), "median": float(np.median([r[k] for r in per])),
+                      "max": float(np.max([r[k] for r in per])), "macro_mean": float(np.mean([r[k] for r in per]))}
+                  for k in ("saving", "drop", "random_drop", "gain_over_random")}
+        report["methods"][name] = {"pooled": pooled, "per_benchmark": per, "across_benchmarks": spread}
+    write_json(out / "headline.json", report)
+    return report
+
+
 def stage_ablation(study, emb, out: Path, log=print) -> dict:
     y, cost = labels(study), costs(study)
     splits = lobo_splits(study.benchmark.to_numpy(), study.cluster.to_numpy())
@@ -249,8 +303,10 @@ def plot_frontier(out: Path, prefix: str = "lobo") -> Path:
 
 def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True)) -> None:
     t0 = time.time()
-    stages = ["lobo", "leakage", "ablation", "grouped", "explain", "drift", "plot", "report"] if stage == "all" else [stage]
-    study, emb = load(data_dir) if set(stages) - {"plot", "report"} else (None, None)
+    everything = ["lobo", "headline", "leakage", "ablation", "grouped", "explain", "drift", "plot", "report"]
+    stages = everything if stage == "all" else [stage]
+    needs_emb = bool(set(stages) - {"plot", "report", "headline"})
+    study, emb = load(data_dir, embeddings=needs_emb) if set(stages) - {"plot", "report"} else (None, None)
     for s in stages:
         log(f"== {s}")
         if s == "leakage":
@@ -259,6 +315,8 @@ def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True
             stage_lobo(study, emb, out, data_dir, log=log)
         elif s == "grouped":
             stage_grouped(study, emb, out, log)
+        elif s == "headline":
+            stage_headline(study, out, data_dir, log=log)
         elif s == "ablation":
             stage_ablation(study, emb, out, log)
         elif s == "plot":

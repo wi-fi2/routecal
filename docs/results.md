@@ -10,6 +10,26 @@ Study set: 28,587 prompts with binary scores, six source benchmarks.
 | mid | 67.37% | $0.000132 |
 | frontier | 81.61% | $0.00187 |
 
+## Headline: the deployable router on held-out benchmarks, against random routing at the same cost
+
+Leave-one-benchmark-out. Each fold applies the threshold its five training benchmarks chose (the largest saving within 1 pt there, on inner out-of-fold predictions) to the held-out benchmark unchanged: what a deployed router would do. "Random routing at the same cost" mixes neighbouring tiers at random so that it spends exactly what the router spent. Pooled intervals are a paired bootstrap over prompts (the router, the single tiers and the random mixture are recomputed on the same resample); the fitted models and thresholds stay fixed, so the intervals leave out benchmark-level uncertainty (six benchmarks are six draws) and refit uncertainty. Per-benchmark values are point estimates. From `results/headline.json` (`routecal eval --stage headline`, which reads the cached LOBO predictions and fits nothing).
+
+| Router (threshold chosen on the training benchmarks) | Cost saved | Accuracy drop vs gpt-4 (pts) | Random routing at the same cost: drop (pts) | Router minus random (pts) | Per benchmark, min / median / max: saved % | drop | minus random | Unweighted mean of the 6: saved % | drop | minus random |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LightGBM + isotonic | 17.5% [17.0, 18.0] | 2.37 [2.12, 2.59] | 2.68 [2.55, 2.82] | 0.32 [0.11, 0.53] | 0.2 / 7.9 / 29.1 | 0.00 / 0.40 / 4.14 | 0.06 / 0.22 / 0.84 | 10.4 | 1.07 | 0.36 |
+| LightGBM + platt | 22.3% [21.7, 22.9] | 2.98 [2.72, 3.24] | 3.42 [3.25, 3.57] | 0.43 [0.20, 0.68] | 0.4 / 11.1 / 37.5 | 0.00 / 0.79 / 5.23 | 0.00 / 0.24 / 1.15 | 13.5 | 1.47 | 0.46 |
+| LightGBM + raw | 20.7% [20.1, 21.2] | 2.81 [2.55, 3.06] | 3.17 [3.01, 3.32] | 0.36 [0.14, 0.59] | 0.4 / 10.4 / 34.5 | 0.00 / 0.80 / 4.86 | -0.03 / 0.19 / 0.99 | 12.7 | 1.41 | 0.39 |
+| XGBoost + isotonic | 20.6% [20.1, 21.2] | 2.00 [1.75, 2.24] | 3.16 [3.00, 3.31] | 1.16 [0.93, 1.38] | 0.0 / 10.9 / 31.5 | 0.00 / 0.44 / 3.67 | -0.07 / 0.30 / 1.87 | 12.4 | 1.05 | 0.66 |
+| XGBoost + platt | 26.0% [25.4, 26.6] | 2.85 [2.58, 3.14] | 3.99 [3.79, 4.17] | 1.14 [0.89, 1.39] | 0.0 / 11.1 / 41.4 | 0.00 / 0.51 / 5.28 | -0.05 / 0.29 / 2.15 | 14.8 | 1.36 | 0.72 |
+| XGBoost + raw | 25.1% [24.5, 25.6] | 2.70 [2.43, 2.97] | 3.84 [3.66, 4.01] | 1.14 [0.90, 1.40] | 0.0 / 10.8 / 39.4 | 0.00 / 0.49 / 5.01 | -0.07 / 0.30 / 2.13 | 14.3 | 1.29 | 0.70 |
+| HistGradientBoosting + isotonic | 22.1% [21.5, 22.7] | 2.21 [1.97, 2.47] | 3.38 [3.23, 3.53] | 1.17 [0.94, 1.39] | 0.4 / 11.8 / 35.0 | 0.00 / 0.53 / 3.97 | 0.07 / 0.47 / 1.86 | 13.5 | 1.10 | 0.77 |
+| HistGradientBoosting + platt | 25.6% [25.0, 26.2] | 3.02 [2.75, 3.29] | 3.92 [3.75, 4.10] | 0.91 [0.67, 1.15] | 0.5 / 12.6 / 42.5 | 0.07 / 0.71 / 5.48 | -0.20 / 0.43 / 1.74 | 15.2 | 1.49 | 0.67 |
+| HistGradientBoosting + raw | 24.1% [23.5, 24.7] | 2.66 [2.42, 2.92] | 3.70 [3.53, 3.86] | 1.04 [0.79, 1.25] | 0.5 / 12.3 / 39.2 | 0.07 / 0.61 / 4.81 | -0.20 / 0.43 / 1.73 | 14.4 | 1.34 | 0.70 |
+| logistic regression + isotonic | 26.3% [25.7, 27.0] | 4.59 [4.29, 4.89] | 4.03 [3.83, 4.23] | -0.55 [-0.80, -0.31] | 0.5 / 13.2 / 55.7 | 0.28 / 1.40 / 12.18 | -0.60 / 0.32 / 0.86 | 21.3 | 4.07 | 0.24 |
+| logistic regression + platt | 26.9% [26.2, 27.6] | 4.63 [4.33, 4.94] | 4.12 [3.92, 4.31] | -0.51 [-0.75, -0.27] | 0.7 / 17.3 / 55.8 | 0.21 / 1.73 / 13.35 | -0.63 / 0.06 / 1.08 | 23.1 | 4.38 | 0.20 |
+| logistic regression + raw | 27.5% [26.9, 28.2] | 4.67 [4.37, 4.98] | 4.22 [4.02, 4.43] | -0.45 [-0.70, -0.20] | 0.8 / 17.4 / 55.5 | 0.22 / 1.77 / 16.63 | -0.67 / 0.01 / 1.08 | 24.8 | 4.95 | 0.17 |
+| length heuristic | 10.8% [10.1, 11.5] | 1.46 [1.28, 1.64] | 1.66 [1.53, 1.80] | 0.20 [0.01, 0.37] | 0.0 / 12.8 / 95.1 | 0.00 / 2.12 / 29.04 | 0.00 / 0.01 / 2.71 | 35.2 | 8.64 | 0.48 |
+
 ## Held-out benchmarks (leave-one-benchmark-out)
 
 Each benchmark's prompts are scored by a router trained on the other five; the six test sets are pooled.

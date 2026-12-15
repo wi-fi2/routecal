@@ -101,6 +101,60 @@ def mixture_curve(acc1: np.ndarray, cost1: np.ndarray, steps: int = 1001) -> tup
     return np.concatenate(accs), np.concatenate(costs)
 
 
+def random_accuracy_at_cost(acc1: np.ndarray, cost1: np.ndarray, budget: float | np.ndarray) -> np.ndarray:
+    """Expected accuracy of the best random mixture of tiers that spends exactly `budget` per prompt.
+
+    The upper edge of mixture_curve: a straight line between neighbouring tiers on the accuracy-cost
+    Pareto front, interpolated exactly (no grid)."""
+    ma, mc = mixture_curve(np.asarray(acc1, float), np.asarray(cost1, float), steps=2)
+    front = pareto_front(mc, ma)
+    return np.interp(budget, mc[front], ma[front])
+
+
+def paired_vs_random(
+    correct_r: np.ndarray,
+    cost_r: np.ndarray,
+    correct: np.ndarray,
+    cost: np.ndarray,
+    n_boot: int = 1000,
+    seed: int = 0,
+    chunk: int = 50,
+) -> dict[str, dict]:
+    """A router's realised outcome against always-frontier and against random routing at the same cost.
+
+    correct_r, cost_r: (n,) the routed model's correctness and cost on each prompt, with the threshold
+    fixed in advance. correct, cost: (n, tiers) every tier's correctness and cost. On each bootstrap
+    resample of prompts the router, the single tiers and the random mixture are all recomputed on the
+    same prompts (a paired bootstrap); the random mixture spends what the router spent on that resample.
+    The fitted models and thresholds stay fixed, so the interval leaves out refit uncertainty.
+    """
+    correct_r, cost_r = np.asarray(correct_r, np.float64), np.asarray(cost_r, np.float64)
+    correct, cost = np.asarray(correct, np.float64), np.asarray(cost, np.float64)
+
+    def stats(w: np.ndarray) -> dict[str, np.ndarray]:
+        total = w.sum(axis=1)
+        acc, cst = w @ correct_r / total, w @ cost_r / total
+        tier_acc, tier_cost = (w @ correct) / total[:, None], (w @ cost) / total[:, None]
+        rand = np.array([random_accuracy_at_cost(tier_acc[i], tier_cost[i], cst[i]) for i in range(len(w))])
+        ref_acc, ref_cost = tier_acc[:, FRONTIER], tier_cost[:, FRONTIER]
+        return {"accuracy": acc, "saving": 1 - cst / ref_cost, "drop": ref_acc - acc,
+                "random_drop": ref_acc - rand, "gain_over_random": acc - rand}
+
+    point = {k: float(v[0]) for k, v in stats(np.ones((1, len(correct_r)))).items()}
+    rng = np.random.default_rng(seed)
+    n = len(correct_r)
+    draws: dict[str, list[np.ndarray]] = {k: [] for k in point}
+    for start in range(0, n_boot, chunk):
+        w = rng.multinomial(n, np.full(n, 1 / n), size=min(chunk, n_boot - start)).astype(np.float64)
+        for k, v in stats(w).items():
+            draws[k].append(v)
+    out = {}
+    for k, est in point.items():
+        lo, hi = np.percentile(np.concatenate(draws[k]), [2.5, 97.5])
+        out[k] = {"estimate": est, "lo": float(lo), "hi": float(hi)}
+    return out
+
+
 def operating_points(
     acc: np.ndarray, cost: np.ndarray, ref_acc: float, ref_cost: float, max_drop: float, budgets: tuple[float, ...], fixed: int | None
 ) -> dict[str, float]:
