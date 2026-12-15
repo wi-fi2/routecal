@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import math
 import re
@@ -103,7 +104,8 @@ def structural_features(texts: pd.Series | list[str]) -> pd.DataFrame:
 # --- embeddings --------------------------------------------------------------------------------
 
 
-def embed_texts(texts: list[str], batch_size: int = 64) -> np.ndarray:
+@functools.lru_cache(maxsize=1)
+def _embedder():
     import torch
     from sentence_transformers import SentenceTransformer
 
@@ -113,7 +115,13 @@ def embed_texts(texts: list[str], batch_size: int = 64) -> np.ndarray:
     except OSError:
         model = SentenceTransformer(EMBED_MODEL, revision=EMBED_REVISION, device="cpu")
     model.max_seq_length = EMBED_MAX_TOKENS
-    return model.encode(list(texts), batch_size=batch_size, normalize_embeddings=True, show_progress_bar=False).astype(np.float32)
+    return model
+
+
+def embed_texts(texts: list[str], batch_size: int = 64) -> np.ndarray:
+    """Unit-norm bge-small embeddings, first EMBED_MAX_TOKENS tokens of each text."""
+    vectors = _embedder().encode(list(texts), batch_size=batch_size, normalize_embeddings=True, show_progress_bar=False)
+    return vectors.astype(np.float32)
 
 
 def texts_key(texts: list[str]) -> str:

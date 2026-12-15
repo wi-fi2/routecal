@@ -209,10 +209,10 @@ def stage_ablation(study, emb, out: Path, log=print) -> dict:
     return report
 
 
-def run(stage: str, data_dir: Path, out: Path, log=print) -> None:
+def run(stage: str, data_dir: Path, out: Path, log=lambda m: print(m, flush=True)) -> None:
     t0 = time.time()
     study, emb = load(data_dir)
-    stages = ["leakage", "lobo", "grouped", "ablation", "explain", "drift"] if stage == "all" else [stage]
+    stages = ["lobo", "leakage", "ablation", "grouped", "explain", "drift"] if stage == "all" else [stage]
     for s in stages:
         log(f"== {s}")
         if s == "leakage":
