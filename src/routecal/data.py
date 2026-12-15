@@ -11,7 +11,6 @@ from __future__ import annotations
 import ast
 import hashlib
 import pickle
-import re
 import urllib.request
 from pathlib import Path
 
@@ -236,10 +235,6 @@ def build_study(wide: pd.DataFrame, tiers: dict[str, str] = TIERS) -> pd.DataFra
         out[f"cost_{tier}"] = df[f"{model}|total_cost"].astype(float)
     out["cluster"] = near_duplicate_clusters(out.text)
     return out
-
-
-def norm_ws(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip()
 
 
 def prepare(data_dir: Path) -> pd.DataFrame:
