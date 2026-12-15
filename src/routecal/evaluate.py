@@ -1,0 +1,236 @@
+"""The experiments behind the README's numbers. Each stage writes small JSON/CSV files to results/."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+
+from . import policy
+from .calibrate import brier, ece, reliability_table
+from .features import cached_embeddings
+from .models import safe_log_loss
+from .validate import (
+    ROUTED,
+    TIER_NAMES,
+    costs,
+    grouped_splits,
+    labels,
+    lobo_splits,
+    predictions_frame,
+    random_splits,
+    run_cv,
+    with_structural,
+)
+
+MAIN_MODELS = ["logreg", "hgb", "lgbm", "xgb"]
+MAX_DROP = 0.01
+N_BOOT = 1000
+
+
+def load(data_dir: Path, embeddings: bool = True) -> tuple[pd.DataFrame, np.ndarray | None]:
+    study = with_structural(pd.read_parquet(data_dir / "study.parquet"))
+    emb = cached_embeddings(study.text.tolist(), data_dir / "embeddings.npz") if embeddings else None
+    return study, emb
+
+
+def write_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, default=float) + "\n")
+
+
+def stack(results, model: str, variant: str = "raw") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Pool the test predictions of all folds: (rows, P (n, 2), per-row threshold chosen on training)."""
+    rows = np.concatenate([r.test for r in results])
+    p = np.vstack([r.raw[model] if variant == "raw" else r.calibrated[model][variant] for r in results])
+    t = np.concatenate([np.full(len(r.test), r.thresholds.get(model, {}).get(variant, np.nan)) for r in results])
+    return rows, p, t
+
+
+def classifier_metrics(p: np.ndarray, y: np.ndarray) -> dict:
+    out = {}
+    for j, tier in enumerate(ROUTED):
+        yt = y[:, TIER_NAMES.index(tier)]
+        out[tier] = {"auc": float(roc_auc_score(yt, p[:, j])), "log_loss": safe_log_loss(yt, p[:, j]),
+                     "ece": ece(p[:, j], yt), "brier": brier(p[:, j], yt), "base_rate": float(yt.mean())}
+    return out
+
+
+def fixed_outcome(p: np.ndarray, t: np.ndarray, y: np.ndarray, cost: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Correctness and cost when each row is routed with its own fold's pre-chosen threshold."""
+    tier = policy.assign(p, t)
+    rows = np.arange(len(p))
+    return y[rows, tier][:, None].astype(np.float32), cost[rows, tier][:, None]
+
+
+def operating_points(curves: dict, y: np.ndarray, cost: np.ndarray, n_boot: int = N_BOOT) -> dict:
+    return policy.bootstrap_operating_points(curves, y, cost, max_drop=MAX_DROP, n_boot=n_boot)
+
+
+def singles(y: np.ndarray, cost: np.ndarray) -> dict:
+    return {t: {"accuracy": float(y[:, i].mean()), "mean_cost_usd": float(cost[:, i].mean())} for i, t in enumerate(TIER_NAMES)}
+
+
+def length_scores(study: pd.DataFrame) -> np.ndarray:
+    """Length heuristic: short prompts go to the mid tier, long ones to the frontier; never the cheap tier."""
+    s = -study.log_chars.to_numpy()
+    return np.column_stack([np.full(len(s), -np.inf), s])
+
+
+# --- stages -----------------------------------------------------------------------------------
+
+
+def stage_leakage(study, emb, out: Path, log=print) -> dict:
+    """Same model and features, different splits; plus the neighbour feature computed with in-sample labels."""
+    y, cost, groups = labels(study), costs(study), study.cluster.to_numpy()
+    configs = [
+        ("random", random_splits(len(study)), {}),
+        ("random + in-sample neighbour feature", random_splits(len(study)), {"leaky_knn": True}),
+        ("grouped by near-duplicate cluster", grouped_splits(groups), {}),
+        ("leave-one-benchmark-out", lobo_splits(study.benchmark.to_numpy(), groups), {}),
+    ]
+    report = {}
+    for name, splits, fk in configs:
+        log(f"leakage: {name}")
+        res = run_cv(splits, study, emb, ["lgbm"], feature_kwargs=fk, nested=False, log=log)
+        rows, p, _ = stack(res, "lgbm")
+        k, c = policy.outcome_matrices(p, y[rows], cost[rows], policy.thresholds_for(p, n=200))
+        ops = operating_points({"lgbm": (k, c, None)}, y[rows], cost[rows])
+        report[name] = {"classifier": classifier_metrics(p, y[rows]), "router": ops["lgbm"], "n": int(len(rows))}
+    write_json(out / "leakage.json", report)
+    return report
+
+
+def stage_lobo(study, emb, out: Path, data_dir: Path, models=MAIN_MODELS, log=print, n_boot: int = N_BOOT) -> dict:
+    splits = lobo_splits(study.benchmark.to_numpy(), study.cluster.to_numpy())
+    res = run_cv(splits, study, emb, models, nested=True, log=log)
+    preds = predictions_frame(res)
+    preds.to_parquet(data_dir / "lobo_predictions.parquet", index=False)
+    write_json(out / "lobo_params.json", {r.name: r.params for r in res})
+    return summarise_nested(res, study, out, prefix="lobo", models=models, n_boot=n_boot, log=log)
+
+
+def stage_grouped(study, emb, out: Path, log=print, n_boot: int = N_BOOT) -> dict:
+    res = run_cv(grouped_splits(study.cluster.to_numpy()), study, emb, ["lgbm"], nested=True, log=log)
+    return summarise_nested(res, study, out, prefix="grouped", models=["lgbm"], n_boot=n_boot, log=log)
+
+
+def summarise_nested(res, study, out: Path, prefix: str, models, n_boot: int, log=print) -> dict:
+    y, cost = labels(study), costs(study)
+    rows = np.concatenate([r.test for r in res])
+    yr, cr = y[rows], cost[rows]
+    report = {"n": int(len(rows)), "singles": singles(yr, cr), "calibration": {}, "operating_points": {}}
+    curves_csv = []
+    for m in models:
+        report["calibration"][m] = {}
+        for variant in ["raw", "platt", "isotonic"]:
+            _, p, t = stack(res, m, variant)
+            report["calibration"][m][variant] = classifier_metrics(p, yr)
+            thr = policy.thresholds_for(p, n=200)
+            k, c = policy.outcome_matrices(p, yr, cr, thr)
+            kf, cf = fixed_outcome(p, t, yr, cr)
+            log(f"  bootstrap {m}/{variant}")
+            ops = operating_points({"curve": (k, c, None), "fixed": (kf, cf, 0)}, yr, cr, n_boot)
+            report["operating_points"][f"{m}/{variant}"] = {
+                "best_threshold_on_test_curve": ops["curve"],
+                "threshold_chosen_on_training_folds": {k2: v for k2, v in ops["fixed"].items() if k2.startswith("fixed")},
+            }
+            if variant == "isotonic":
+                report["operating_points"]["random_matched_cost"] = ops["random_matched_cost"]
+                curve = {"method": f"{m}/{variant}", "accuracy": k.mean(0), "cost": c.mean(0), "threshold": thr}
+                curves_csv.append(pd.DataFrame(curve))
+            if m == "lgbm" and variant == "isotonic":
+                report["reliability_lgbm_isotonic"] = {tier: reliability_table(p[:, j], yr[:, TIER_NAMES.index(tier)])
+                                                       for j, tier in enumerate(ROUTED)}
+                report["per_benchmark"] = per_benchmark(study, rows, p, t, yr, cr)
+    # the length heuristic: threshold on prompt length, chosen per fold on its training rows
+    ls = length_scores(study)
+    lp = ls[rows]
+    lt = np.concatenate([np.full(len(r.test), policy.choose_threshold(ls[r.train], y[r.train], cost[r.train], MAX_DROP)) for r in res])
+    thr = policy.thresholds_for(lp[:, 1], n=200)
+    k, c = policy.outcome_matrices(lp, yr, cr, thr)
+    kf, cf = fixed_outcome(lp, lt, yr, cr)
+    ops = operating_points({"curve": (k, c, None), "fixed": (kf, cf, 0)}, yr, cr, n_boot)
+    report["operating_points"]["length_heuristic"] = {
+        "best_threshold_on_test_curve": ops["curve"],
+        "threshold_chosen_on_training_folds": {k2: v for k2, v in ops["fixed"].items() if k2.startswith("fixed")},
+    }
+    curves_csv.append(pd.DataFrame({"method": "length_heuristic", "accuracy": k.mean(0), "cost": c.mean(0), "threshold": thr}))
+    ma, mc = policy.mixture_curve(yr.mean(0), cr.mean(0))
+    curves_csv.append(pd.DataFrame({"method": "random_mixture", "accuracy": ma, "cost": mc, "threshold": np.nan}))
+    curves = pd.concat(curves_csv, ignore_index=True)
+    curves.to_csv(out / f"{prefix}_curves.csv", index=False, float_format="%.6g")
+    write_json(out / f"{prefix}.json", report)
+    return report
+
+
+def per_benchmark(study, rows, p, t, yr, cr) -> list[dict]:
+    bench = study.benchmark.to_numpy()[rows]
+    out = []
+    for b in sorted(np.unique(bench)):
+        m = bench == b
+        k, c = policy.outcome_matrices(p[m], yr[m], cr[m], policy.thresholds_for(p[m], n=200))
+        ref_acc, ref_cost = yr[m, 2].mean(), cr[m, 2].mean()
+        saving, _ = policy.best_saving(k.mean(0), c.mean(0), ref_acc, ref_cost, MAX_DROP)
+        kf, cf = fixed_outcome(p[m], t[m], yr[m], cr[m])
+        row = {"benchmark": b, "n": int(m.sum()), "frontier_accuracy": float(ref_acc),
+               "saving_at_drop_best_threshold": saving,
+               "fixed_threshold_saving": float(1 - cf.mean() / ref_cost), "fixed_threshold_drop": float(ref_acc - kf.mean())}
+        for j, tier in enumerate(ROUTED):
+            yt = yr[m, TIER_NAMES.index(tier)]
+            row[f"auc_{tier}"] = float(roc_auc_score(yt, p[m, j])) if 0 < yt.mean() < 1 else float("nan")
+            row[f"ece_{tier}"] = ece(p[m, j], yt)
+        out.append(row)
+    return out
+
+
+def stage_ablation(study, emb, out: Path, log=print) -> dict:
+    y, cost = labels(study), costs(study)
+    splits = lobo_splits(study.benchmark.to_numpy(), study.cluster.to_numpy())
+    configs = {
+        "structural": {"use_tfidf": False, "use_embeddings": False, "use_knn": False},
+        "+ tfidf": {"use_tfidf": True, "use_embeddings": False, "use_knn": False},
+        "+ tfidf + embeddings": {"use_tfidf": True, "use_embeddings": True, "use_knn": False},
+        "+ tfidf + embeddings + neighbours": {},
+    }
+    report = {}
+    for name, fk in configs.items():
+        log(f"ablation: {name}")
+        res = run_cv(splits, study, emb, ["lgbm"], feature_kwargs=fk, nested=False, log=log)
+        rows, p, _ = stack(res, "lgbm")
+        k, c = policy.outcome_matrices(p, y[rows], cost[rows], policy.thresholds_for(p, n=200))
+        ops = operating_points({"lgbm": (k, c, None)}, y[rows], cost[rows])
+        report[name] = {"classifier": classifier_metrics(p, y[rows]), "router": ops["lgbm"]}
+    write_json(out / "ablation.json", report)
+    return report
+
+
+def run(stage: str, data_dir: Path, out: Path, log=print) -> None:
+    t0 = time.time()
+    study, emb = load(data_dir)
+    stages = ["leakage", "lobo", "grouped", "ablation", "explain", "drift"] if stage == "all" else [stage]
+    for s in stages:
+        log(f"== {s}")
+        if s == "leakage":
+            stage_leakage(study, emb, out, log)
+        elif s == "lobo":
+            stage_lobo(study, emb, out, data_dir, log=log)
+        elif s == "grouped":
+            stage_grouped(study, emb, out, log)
+        elif s == "ablation":
+            stage_ablation(study, emb, out, log)
+        elif s == "explain":
+            from .explain import stage_explain
+
+            stage_explain(study, emb, out, log)
+        elif s == "drift":
+            from .ops import stage_drift
+
+            stage_drift(study, emb, out, log)
+        else:
+            raise ValueError(f"unknown stage {s!r}")
+    log(f"done in {time.time() - t0:.0f}s")
