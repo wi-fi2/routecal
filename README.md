@@ -1,5 +1,7 @@
 # routecal
 
+**Live site:** [wi-fi2.github.io/routecal](https://wi-fi2.github.io/routecal/)
+
 **A cost-aware LLM router built with classical ML, evaluated on benchmarks it never saw.**
 
 Gradient-boosted classifiers predict whether a cheap model (WizardLM-13B) or a mid-priced model
