@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>routecal: a cost-aware LLM router, tested on benchmarks it never saw</title>
+<meta name="description" content="Gradient-boosted classifiers route each prompt to the cheapest LLM likely to answer it. On held-out benchmarks: {{saving}} cheaper than always-gpt-4, {{drop}} points less accurate, {{gain}} points better than random routing at the same cost.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/routecal/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://wi-fi2.github.io/routecal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="routecal: a cost-aware LLM router, tested on benchmarks it never saw">
+<meta property="og:description" content="{{saving}} cheaper than always-gpt-4 on held-out benchmarks, for {{drop}} points of accuracy; {{gain}} points {{gainCI}} better than random routing at the same cost.">
+<meta property="og:url" content="https://wi-fi2.github.io/routecal/">
+<meta property="og:image" content="https://wi-fi2.github.io/routecal/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="./" aria-label="routecal, top of page"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 20h18M2 20V2" stroke="#1F2933" stroke-width="2" fill="none"/><path d="M4 17C8 10 12 7 20 4" stroke="#0B7A75" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>routecal</a>
+    <nav aria-label="Sections">
+      <a href="#explore">Explorer</a>
+      <a href="#results">Results</a>
+      <a href="#limits">Limits</a>
+      <a href="https://github.com/{{meta.repo}}">Source<span aria-hidden="true"> ↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap" aria-labelledby="h1">
+  <div class="hero-text">
+    <p class="kicker">A cost-aware LLM router built with classical ML</p>
+    <h1 id="h1">{{saving}} cheaper than <span class="nowrap">always-gpt-4</span>, on benchmarks it never saw.</h1>
+    <p class="lede">Gradient-boosted classifiers predict whether a cheap or a mid-priced model will answer a prompt correctly, and the router sends it to the cheapest one that clears a calibrated threshold. Trained on five benchmarks and tested on the sixth, it gives up {{#drop}} points of accuracy {{#dropCI}}.</p>
+    <p class="lede">Random routing that spends exactly the same gives up {{#randomDrop}}. So the router is {{#gain}} points {{#gainCI}} better than chance at that cost: a real gain, and a modest one.</p>
+  </div>
+  <figure class="card hero-card">
+    <p class="card-t">Accuracy against cost, pooled over {{nBenchmarks}} held-out benchmarks</p>
+    <p class="card-s">Default router (LightGBM + isotonic) in teal; random routing at the same cost in grey, dashed. The diamond is the threshold chosen in advance on the training benchmarks; its box is the 95% interval.</p>
+    {{frag:hero}}
+    <figcaption>Source: <a href="{{meta.blob}}results/lobo_curves.csv">results/lobo_curves.csv</a>, <a href="{{meta.blob}}results/headline.json">results/headline.json</a>. {{#nStudy}} RouterBench prompts with binary correctness; no LLM was called.</figcaption>
+  </figure>
+</section>
+
+<section class="sec wrap" id="problem" aria-labelledby="problem-h">
+  <h2 id="problem-h">The problem</h2>
+  <div class="cols">
+    <p class="big">Most prompts do not need the most expensive model. The hard part is knowing which ones, before any model has answered.</p>
+    <div class="prose">
+      <p>RouterBench recorded {{#nModels}} LLMs answering the same {{#srcPrompts}} prompts, with correctness and cost for each, so a router can be scored without calling anything. Always using {{#frontModel}} gets {{#gpt4Acc}} right at {{#gpt4Cost}} per prompt. {{#cheapModel}} and {{#midModel}} cost a small fraction of that and are right less often.</p>
+      <p>A router has to decide from the prompt alone. And it has to keep working on prompts unlike the ones it was trained on, which is where a careless evaluation flatters it most.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="explore" aria-labelledby="explore-h">
+  <h2 id="explore-h">Try it: steer the operating point</h2>
+  <p class="prose intro">Move the threshold along a router's committed curve and compare it with random routing that spends the same. Switch the method, or pick a held-out benchmark to see where the threshold chosen in advance landed on it.</p>
+  <div id="explorer" class="explorer" data-src="data/explorer.json">
+    <p class="loading">The explorer loads when you scroll to it. <noscript>It needs JavaScript; the same numbers are in the tables under Results.</noscript></p>
+  </div>
+</section>
+
+<section class="sec wrap" id="how" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <ol class="pipe">
+    <li><h3>Leakage-safe features</h3><p>Structural features, TF-IDF reduced with SVD, bge-small embeddings reduced with PCA, and "how often each model was right on the 20 most similar prompts", computed out-of-fold so no prompt sees its own label.</p></li>
+    <li><h3>Gradient-boosted classifiers</h3><p>One classifier per cheap tier ({{#cheapModel}}, {{#midModel}}) predicts whether that model answers correctly. LightGBM is the default; XGBoost, HistGradientBoosting and logistic regression run on the same features.</p></li>
+    <li><h3>Isotonic calibration</h3><p>Fit on inner out-of-fold predictions, so a probability of 0.8 means right about 80% of the time on data like the training set.</p></li>
+    <li><h3>Threshold</h3><p>Send the prompt to the cheapest tier whose calibrated probability clears the threshold, otherwise to {{#frontModel}}. The threshold is the largest saving within {{#targetPts}} point of accuracy on the training benchmarks.</p></li>
+  </ol>
+  <div class="cols cols-fig">
+    <div class="prose">
+      <h3>Leave-one-benchmark-out validation</h3>
+      <p>Each fold trains on five source benchmarks and tests on the sixth, which the router has never seen. The six test sets are pooled. Grouping by near-duplicate cluster guards against copies across folds, though only {{#nearDupPrompts}} prompts have one.</p>
+      <p>Intervals are 95% paired percentile bootstraps over prompts ({{#nBoot}} resamples). The fitted models and thresholds stay fixed, so they leave out benchmark-level uncertainty.</p>
+    </div>
+    <figure>
+      {{frag:lobo}}
+      <figcaption>Held-out benchmark in teal, training benchmarks in grey. Source: <a href="{{meta.blob}}results/manifest.json">results/manifest.json</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec wrap" id="results" aria-labelledby="results-h">
+  <h2 id="results-h">Results</h2>
+  <h3 class="sub">On held-out benchmarks, with the threshold chosen in advance</h3>
+  <div class="table-wrap" role="region" aria-label="Headline results table" tabindex="0">{{frag:headlineTable}}</div>
+  <p class="note">95% intervals in brackets. Only the default was fixed before any result; the other rows were picked for this table after seeing the results. All twelve variants are in <a href="{{meta.blob}}results/headline.json">results/headline.json</a>.</p>
+
+  <h3 class="sub">Per benchmark, the spread is wide</h3>
+  <div class="cols cols-fig">
+    <div class="prose">
+      <p>For the default router, cost saved runs from {{#benchSavingMin}} to {{#benchSavingMax}} across the six held-out benchmarks (median {{#benchSavingMed}}), and the accuracy drop reaches {{#benchDropMax}} points. The pooled numbers are dominated by MMLU ({{#nMMLU}} prompts) and HellaSwag ({{#nHellaSwag}}). The unweighted mean of the six saves {{#benchSavingMacro}}.</p>
+    </div>
+    <figure>
+      {{frag:perBench}}
+      <figcaption>Source: <a href="{{meta.blob}}results/headline.json">results/headline.json</a>, per_benchmark. Point estimates.</figcaption>
+      <details class="table-toggle"><summary>Show the numbers as a table</summary>{{frag:perBenchTable}}</details>
+    </figure>
+  </div>
+
+  <h3 class="sub">How far a careless split would overstate it</h3>
+  <div class="cols cols-fig">
+    <div class="prose">
+      <p>The same LightGBM, features and data, scored by the best threshold on each test curve. Computing the neighbour feature on all rows before splitting lets each test prompt count its own label, and the saving goes from {{#leakOOF}} to {{#leakBug}}. The large gap is distribution shift: a held-out benchmark delivers {{#leakLOBO}}, and a random split reports {{#leakRatio}} times that.</p>
+      <p>A subtler version of the bug, where only training rows see their own label, made results worse ({{#leakSubtle}}): the model learns to trust a feature that is weaker at test time.</p>
+    </div>
+    <figure>
+      {{frag:leak}}
+      <figcaption>Cost saved within 1 point, best threshold on the test curve. Source: <a href="{{meta.blob}}results/leakage.json">results/leakage.json</a>.</figcaption>
+      <details class="table-toggle"><summary>Show the numbers as a table</summary>{{frag:leakTable}}</details>
+    </figure>
+  </div>
+
+  <h3 class="sub">Calibration works where the data matches</h3>
+  <div class="cols">
+    <div class="table-wrap">
+      <table class="results small">
+        <caption>Expected calibration error, LightGBM, mid tier (lower is better)</caption>
+        <thead><tr><th scope="col">Validation</th><th scope="col">Uncalibrated</th><th scope="col">Isotonic</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">In-distribution (grouped 5-fold)</th><td>{{#eceInRaw}}</td><td>{{#eceInIso}}</td></tr>
+          <tr><th scope="row">Held-out benchmarks</th><td>{{#eceOutRaw}}</td><td>{{#eceOutIso}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Isotonic scaling roughly halves the error in-distribution and helps on held-out benchmarks too. It does not fix the threshold: that is a shift problem. On a held-out benchmark the classifiers' AUC falls to {{#aucCheapMin}} to {{#aucCheapMax}} for the cheap tier, close to chance, and {{#aucMidMin}} to {{#aucMidMax}} for the mid tier.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="limits" aria-labelledby="limits-h">
+  <h2 id="limits-h">Honest limits</h2>
+  <ul class="limits">
+    <li><h3>The {{targetPts}}-point target was missed on unseen benchmarks</h3><p>The threshold was chosen to cost at most {{#targetPts}} point on the training benchmarks. On the held-out ones the default router lost {{#drop}}, and all nine gradient-boosted variants lost {{#gbmDropMin}} to {{#gbmDropMax}}. Calibration does not fix it; it is a shift problem.</p></li>
+    <li><h3>The gain over random is modest</h3><p>{{#gain}} points {{#gainCI}} for the default. Across the nine gradient-boosted variants it is {{#gbmGainMin}} to {{#gbmGainMax}} points, {{gbmAllAbove}}. Logistic regression on the same features does worse than random ({{#lrGainMin}} to {{#lrGainMax}}).</p></li>
+    <li><h3>Two benchmarks dominate</h3><p>MMLU ({{#nMMLU}}) and HellaSwag ({{#nHellaSwag}}) make up most of the {{#nStudy}} prompts, and six benchmarks are six data points for shift. Per benchmark the saving ranges from {{#benchSavingMin}} to {{#benchSavingMax}}.</p></li>
+    <li><h3>Best-threshold numbers are optimistic</h3><p>They pick the threshold on the test data: {{#bestSaving}} {{#bestSavingCI}} within 1 point for the default. The pre-registered threshold is the deployable number. In-distribution the same router saves {{#inDistSaving}}, which a new benchmark does not deliver.</p></li>
+    <li><h3>One dataset, old models, some exclusions</h3><p>RouterBench's responses come from 2023 models, and the cost includes output length the router cannot see. {{#excluded}} of {{#srcPrompts}} prompts have graded scores rather than correctness labels and are excluded, so math word problems are missing.</p></li>
+    <li><h3>Selection and tuning</h3><p>The tiers were chosen on summaries over the whole study set. Variants other than the default were picked after seeing results. The tuning grids are tiny, because the machine was shared with other heavy jobs.</p></li>
+  </ul>
+</section>
+
+<section class="sec wrap" id="links" aria-labelledby="links-h">
+  <h2 id="links-h">Links</h2>
+  <ul class="link-list">
+    <li><a href="https://github.com/{{meta.repo}}">Repository on GitHub</a><span>code, tests, MIT licence</span></li>
+    <li><a href="https://github.com/{{meta.repo}}#quick-start-keyless-about-a-minute-after-the-install">Keyless quick start</a><span>train, route, serve and drift-check a toy router in about a minute</span></li>
+    <li><a href="https://github.com/{{meta.repo}}/blob/{{meta.sha}}/docs/results.md">docs/results.md</a><span>every variant and table, generated from results/</span></li>
+    <li><a href="https://github.com/{{meta.repo}}/blob/{{meta.sha}}/docs/method.md">docs/method.md</a><span>method, exclusions and definitions</span></li>
+    <li><a href="https://github.com/{{meta.repo}}/tree/{{meta.sha}}/results">results/</a><span>the raw files this page reads</span></li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Vaibhav Arya · <a href="https://github.com/wi-fi2">GitHub<span aria-hidden="true"> ↗</span></a> · <a href="https://github.com/{{meta.repo}}/tree/{{meta.sha}}/site">Source for this page</a> · Numbers from results/ @ <a href="https://github.com/{{meta.repo}}/tree/{{meta.sha}}/results"><code>{{meta.short}}</code></a></p>
+  </div>
+</footer>
+</body>
+</html>
